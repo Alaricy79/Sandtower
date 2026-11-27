@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Shop_env</class>
+ <widget class="QWidget" name="Shop_env">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>508</width>
+    <height>298</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Условия размещения</string>
+  </property>
+  <layout class="QGridLayout" name="gridLayout_2">
+   <item row="0" column="2">
+    <widget class="QGroupBox" name="gb_feed">
+     <property name="title">
+      <string>Питание крана:</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <widget class="QComboBox" name="cb_current">
+        <item>
+         <property name="text">
+          <string>400В, 3 фазы</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>220В, постоянный</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lb_crane_feeding">
+        <property name="text">
+         <string>Токоподвод:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="cb_crane_feeding">
+        <item>
+         <property name="text">
+          <string>Открытые троллеи</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Закрытые троллеи</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Кабельная подвеска</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Кабельный барабан</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="0" column="1">
+    <widget class="QGroupBox" name="gb_crane_way">
+     <property name="title">
+      <string>Крановый путь:</string>
+     </property>
+     <layout class="QGridLayout" name="gridLayout">
+      <item row="1" column="1">
+       <widget class="QComboBox" name="vb_rail_size">
+        <item>
+         <property name="text">
+          <string>70</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QComboBox" name="cb_rail_type">
+        <item>
+         <property name="text">
+          <string>КР</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Р-</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>A</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="0" column="0">
+       <widget class="QSpinBox" name="sb_rail_way">
+        <property name="maximum">
+         <number>1000</number>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLabel" name="lb_rail_way_length">
+        <property name="text">
+         <string>, м</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="0" column="0">
+    <widget class="QGroupBox" name="gb_clima">
+     <property name="title">
+      <string>Климатич. исполн. ГОСТ 15150:</string>
+     </property>
+     <layout class="QGridLayout" name="gridLayout_3">
+      <item row="0" column="0">
+       <layout class="QHBoxLayout" name="horizontalLayout">
+        <item>
+         <widget class="QComboBox" name="cb_climate">
+          <property name="minimumSize">
+           <size>
+            <width>40</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>40</width>
+            <height>25</height>
+           </size>
+          </property>
+          <item>
+           <property name="text">
+            <string>У</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>УХЛ</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>ТВ</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>ТС</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Т</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>М</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>ТМ</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>ОМ</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>В</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>УТ</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="sb_climate">
+          <property name="minimumSize">
+           <size>
+            <width>40</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>40</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="minimum">
+           <number>1</number>
+          </property>
+          <property name="maximum">
+           <number>5</number>
+          </property>
+          <property name="value">
+           <number>3</number>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLabel" name="lb_temp_range">
+        <property name="text">
+         <string>-20...+40 C</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0" colspan="2">
+       <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <item>
+         <widget class="QSlider" name="sl_min_temp">
+          <property name="minimum">
+           <number>-80</number>
+          </property>
+          <property name="maximum">
+           <number>5</number>
+          </property>
+          <property name="value">
+           <number>-20</number>
+          </property>
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="tickPosition">
+           <enum>QSlider::TickPosition::TicksAbove</enum>
+          </property>
+          <property name="tickInterval">
+           <number>5</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSlider" name="sl_max_temp">
+          <property name="minimum">
+           <number>20</number>
+          </property>
+          <property name="maximum">
+           <number>80</number>
+          </property>
+          <property name="value">
+           <number>40</number>
+          </property>
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="tickPosition">
+           <enum>QSlider::TickPosition::TicksAbove</enum>
+          </property>
+          <property name="tickInterval">
+           <number>5</number>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="1" column="0" colspan="3">
+    <widget class="QTextBrowser" name="tb_shop_data"/>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
