@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'shop_env_form.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -15,15 +15,16 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QGroupBox,
-    QHBoxLayout, QLabel, QSizePolicy, QSlider,
-    QSpinBox, QTextBrowser, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QGridLayout,
+    QGroupBox, QHBoxLayout, QLabel, QSizePolicy,
+    QSlider, QSpinBox, QTextBrowser, QVBoxLayout,
+    QWidget)
 
 class Ui_Shop_env(object):
     def setupUi(self, Shop_env):
         if not Shop_env.objectName():
             Shop_env.setObjectName(u"Shop_env")
-        Shop_env.resize(508, 298)
+        Shop_env.resize(501, 298)
         self.gridLayout_2 = QGridLayout(Shop_env)
         self.gridLayout_2.setObjectName(u"gridLayout_2")
         self.gb_feed = QGroupBox(Shop_env)
@@ -58,11 +59,28 @@ class Ui_Shop_env(object):
         self.gb_crane_way.setObjectName(u"gb_crane_way")
         self.gridLayout = QGridLayout(self.gb_crane_way)
         self.gridLayout.setObjectName(u"gridLayout")
+        self.lb_rail_way_length = QLabel(self.gb_crane_way)
+        self.lb_rail_way_length.setObjectName(u"lb_rail_way_length")
+
+        self.gridLayout.addWidget(self.lb_rail_way_length, 0, 1, 1, 1)
+
+        self.dsb_crane_span = QDoubleSpinBox(self.gb_crane_way)
+        self.dsb_crane_span.setObjectName(u"dsb_crane_span")
+        self.dsb_crane_span.setDecimals(3)
+
+        self.gridLayout.addWidget(self.dsb_crane_span, 3, 0, 1, 1)
+
         self.vb_rail_size = QComboBox(self.gb_crane_way)
         self.vb_rail_size.addItem("")
         self.vb_rail_size.setObjectName(u"vb_rail_size")
 
         self.gridLayout.addWidget(self.vb_rail_size, 1, 1, 1, 1)
+
+        self.sb_rail_way = QSpinBox(self.gb_crane_way)
+        self.sb_rail_way.setObjectName(u"sb_rail_way")
+        self.sb_rail_way.setMaximum(1000)
+
+        self.gridLayout.addWidget(self.sb_rail_way, 0, 0, 1, 1)
 
         self.cb_rail_type = QComboBox(self.gb_crane_way)
         self.cb_rail_type.addItem("")
@@ -72,16 +90,10 @@ class Ui_Shop_env(object):
 
         self.gridLayout.addWidget(self.cb_rail_type, 1, 0, 1, 1)
 
-        self.sb_rail_way = QSpinBox(self.gb_crane_way)
-        self.sb_rail_way.setObjectName(u"sb_rail_way")
-        self.sb_rail_way.setMaximum(1000)
+        self.lb_crane_span = QLabel(self.gb_crane_way)
+        self.lb_crane_span.setObjectName(u"lb_crane_span")
 
-        self.gridLayout.addWidget(self.sb_rail_way, 0, 0, 1, 1)
-
-        self.lb_rail_way_length = QLabel(self.gb_crane_way)
-        self.lb_rail_way_length.setObjectName(u"lb_rail_way_length")
-
-        self.gridLayout.addWidget(self.lb_rail_way_length, 0, 1, 1, 1)
+        self.gridLayout.addWidget(self.lb_crane_span, 2, 0, 1, 1)
 
 
         self.gridLayout_2.addWidget(self.gb_crane_way, 0, 1, 1, 1)
@@ -181,13 +193,14 @@ class Ui_Shop_env(object):
         self.cb_crane_feeding.setItemText(3, QCoreApplication.translate("Shop_env", u"\u041a\u0430\u0431\u0435\u043b\u044c\u043d\u044b\u0439 \u0431\u0430\u0440\u0430\u0431\u0430\u043d", None))
 
         self.gb_crane_way.setTitle(QCoreApplication.translate("Shop_env", u"\u041a\u0440\u0430\u043d\u043e\u0432\u044b\u0439 \u043f\u0443\u0442\u044c:", None))
+        self.lb_rail_way_length.setText(QCoreApplication.translate("Shop_env", u", \u043c", None))
         self.vb_rail_size.setItemText(0, QCoreApplication.translate("Shop_env", u"70", None))
 
         self.cb_rail_type.setItemText(0, QCoreApplication.translate("Shop_env", u"\u041a\u0420", None))
         self.cb_rail_type.setItemText(1, QCoreApplication.translate("Shop_env", u"\u0420-", None))
         self.cb_rail_type.setItemText(2, QCoreApplication.translate("Shop_env", u"A", None))
 
-        self.lb_rail_way_length.setText(QCoreApplication.translate("Shop_env", u", \u043c", None))
+        self.lb_crane_span.setText(QCoreApplication.translate("Shop_env", u"\u041f\u0440\u043e\u043b\u0435\u0442, \u043c:", None))
         self.gb_clima.setTitle(QCoreApplication.translate("Shop_env", u"\u041a\u043b\u0438\u043c\u0430\u0442\u0438\u0447. \u0438\u0441\u043f\u043e\u043b\u043d. \u0413\u041e\u0421\u0422 15150:", None))
         self.cb_climate.setItemText(0, QCoreApplication.translate("Shop_env", u"\u0423", None))
         self.cb_climate.setItemText(1, QCoreApplication.translate("Shop_env", u"\u0423\u0425\u041b", None))

@@ -1,0 +1,1 @@
+pyside6-uic forms/shop_env_form.ui -o forms/ui_shop_env_form.py

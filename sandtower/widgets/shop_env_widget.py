@@ -93,6 +93,7 @@ class ShopEnvWidget(QWidget):
         self.ui.cb_climate.currentTextChanged.connect(self._on_any_value_changed)
         self.ui.sb_climate.valueChanged.connect(self._on_any_value_changed)
         self.ui.sb_rail_way.valueChanged.connect(self._on_any_value_changed)
+        self.ui.dsb_crane_span.valueChanged.connect(self._on_any_value_changed)
         self.ui.vb_rail_size.currentTextChanged.connect(self._on_any_value_changed)
         self.ui.cb_current.currentTextChanged.connect(self._on_any_value_changed)
         self.ui.cb_crane_feeding.currentTextChanged.connect(self._on_any_value_changed)
@@ -140,6 +141,10 @@ class ShopEnvWidget(QWidget):
             # 1. Проверка длины пути (если 0 -> красным "неизвестно")
             way_len = data['rail_way_length']
             way_str = f"{way_len} м" if way_len > 0 else alert("неизвестно")
+            # 1а. Проверка пролета (если 0 -> красным "0")
+            crane_span = data['crane_span']
+            crane_span_str = f'{crane_span} м' if crane_span > 0 else alert("Обязательно указать!")
+
 
             # 2. Проверка температурного диапазона (ниже -40 или выше +40 -> красным)
             temp_str = data['temp_range_str']
@@ -158,6 +163,7 @@ class ShopEnvWidget(QWidget):
                 <li><b>Рабочий диапазон температур:</b> {temp_str}</li>
                 <li><b>Подкрановый рельс:</b> {data['rail_full']} (тип: {data['rail_type']}, размер: {data['rail_size']})</li>
                 <li><b>Длина кранового пути:</b> {way_str}</li>
+                <li><b>Пролет крана:</b> {crane_span_str}</li>
                 <li><b>Питание крана:</b> {current_str}</li>
                 <li><b>Тип токоподвода:</b> {data['feeding']}</li>
             </ul>
@@ -168,7 +174,7 @@ class ShopEnvWidget(QWidget):
         """Собирает все данные формы в словарь для передачи в расчет крана или Excel"""
         climate_full = f"{self.ui.cb_climate.currentText()}{self.ui.sb_climate.value()}"
         rail_type = self.ui.cb_rail_type.currentText()
-        rail_size = self.ui.vb_rail_size.currentText()
+        rail_size = self.ui.vb_rail_size.currentText()        
         # Убираем лишний дефис при склейке для рельсов типа "Р-" -> "Р24" (или оставляем как есть, если нужно)
         rail_full = f"{rail_type}{rail_size}"
 
@@ -181,6 +187,7 @@ class ShopEnvWidget(QWidget):
             "rail_type": rail_type,                           # "КР", "Р-", "A"
             "rail_size": rail_size,                           # "70", "80"...
             "rail_full": rail_full,                           # "КР70", "Р24", "A45"
+            "crane_span": self.ui.dsb_crane_span.value(),     # float
             "current": self.ui.cb_current.currentText(),
             "feeding": self.ui.cb_crane_feeding.currentText(),
         }
