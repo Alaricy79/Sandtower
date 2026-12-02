@@ -1,0 +1,7 @@
+ptah @ file:///C:/Users/ro/Desktop/PTAH/dist/ptah-1.0.0-py3-none-any.whl#sha256=718c319f1c0ccbeadeefe77352846c22d110c8b97a1d710b81cb728c58ca361d
+PySide6==6.12.1
+PySide6_Addons==6.12.1
+PySide6_Essentials==6.12.1
+PySide6_Pdf==6.12.1.140
+PySide6_WebEngine==6.12.1.140
+shiboken6==6.12.1
