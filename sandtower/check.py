@@ -74,5 +74,3 @@ if crane_data.result_data['aux_cap'] is None:
 crane_data.remove_none()
 
 pprint(crane_data.result_data)
-print(len(input_data))
-print(crane_data.max_level)
