@@ -1,10 +1,7 @@
 from crane import crane
 from pprint import pprint
 
-# print("Файл успешно найден:", crane.__file__)
-# print("Доступные объекты внутри:", [x for x in dir(crane) if not x.startswith("__")])
 
-#pprint(crane.crane_data.result_data)
 for item in crane.crane_ptah_template_dataset:
     print(item.name)
 
