@@ -24,7 +24,7 @@ class Ui_Shop_env(object):
     def setupUi(self, Shop_env):
         if not Shop_env.objectName():
             Shop_env.setObjectName(u"Shop_env")
-        Shop_env.resize(501, 298)
+        Shop_env.resize(501, 351)
         self.gridLayout_2 = QGridLayout(Shop_env)
         self.gridLayout_2.setObjectName(u"gridLayout_2")
         self.gb_feed = QGroupBox(Shop_env)

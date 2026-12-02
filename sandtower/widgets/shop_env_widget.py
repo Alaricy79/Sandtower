@@ -174,7 +174,7 @@ class ShopEnvWidget(QWidget):
         """Собирает все данные формы в словарь для передачи в расчет крана или Excel"""
         climate_full = f"{self.ui.cb_climate.currentText()}{self.ui.sb_climate.value()}"
         rail_type = self.ui.cb_rail_type.currentText()
-        rail_size = self.ui.vb_rail_size.currentText()        
+        rail_size = self.ui.vb_rail_size.currentText()
         # Убираем лишний дефис при склейке для рельсов типа "Р-" -> "Р24" (или оставляем как есть, если нужно)
         rail_full = f"{rail_type}{rail_size}"
 
