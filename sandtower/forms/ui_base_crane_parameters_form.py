@@ -16,14 +16,17 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDoubleSpinBox, QGridLayout,
-    QGroupBox, QLabel, QPushButton, QSizePolicy,
-    QSpinBox, QWidget)
+    QGroupBox, QHBoxLayout, QLabel, QListWidgetItem,
+    QPushButton, QSizePolicy, QSpinBox, QVBoxLayout,
+    QWidget)
+
+from widgets.crane_files_widget import CraneFilesListWidget
 
 class Ui_base_crane_parameters_form(object):
     def setupUi(self, base_crane_parameters_form):
         if not base_crane_parameters_form.objectName():
             base_crane_parameters_form.setObjectName(u"base_crane_parameters_form")
-        base_crane_parameters_form.resize(527, 302)
+        base_crane_parameters_form.resize(640, 420)
         self.gridLayout_5 = QGridLayout(base_crane_parameters_form)
         self.gridLayout_5.setObjectName(u"gridLayout_5")
         self.gb_capacity = QGroupBox(base_crane_parameters_form)
@@ -221,6 +224,33 @@ class Ui_base_crane_parameters_form(object):
 
         self.gridLayout_5.addWidget(self.gb_heights, 2, 0, 1, 1)
 
+        self.gb_files = QGroupBox(base_crane_parameters_form)
+        self.gb_files.setObjectName(u"gb_files")
+        self.verticalLayout_files = QVBoxLayout(self.gb_files)
+        self.verticalLayout_files.setObjectName(u"verticalLayout_files")
+        self.lw_crane_files = CraneFilesListWidget(self.gb_files)
+        self.lw_crane_files.setObjectName(u"lw_crane_files")
+
+        self.verticalLayout_files.addWidget(self.lw_crane_files)
+
+        self.horizontalLayout_files = QHBoxLayout()
+        self.horizontalLayout_files.setObjectName(u"horizontalLayout_files")
+        self.pb_add_files = QPushButton(self.gb_files)
+        self.pb_add_files.setObjectName(u"pb_add_files")
+
+        self.horizontalLayout_files.addWidget(self.pb_add_files)
+
+        self.pb_remove_file = QPushButton(self.gb_files)
+        self.pb_remove_file.setObjectName(u"pb_remove_file")
+
+        self.horizontalLayout_files.addWidget(self.pb_remove_file)
+
+
+        self.verticalLayout_files.addLayout(self.horizontalLayout_files)
+
+
+        self.gridLayout_5.addWidget(self.gb_files, 2, 1, 1, 2)
+
 
         self.retranslateUi(base_crane_parameters_form)
 
@@ -254,5 +284,8 @@ class Ui_base_crane_parameters_form(object):
         self.gb_heights.setTitle(QCoreApplication.translate("base_crane_parameters_form", u"\u0414\u0438\u0430\u043f\u0430\u0437\u043e\u043d\u044b \u043f\u043e\u0434\u044a\u0435\u043c\u0430, \u043c:", None))
         self.lb_main_height.setText(QCoreApplication.translate("base_crane_parameters_form", u"\u0433\u043b\u0430\u0432\u043d\u044b\u0439 \u043f\u043e\u0434\u044a\u0435\u043c", None))
         self.lb_aux_height.setText(QCoreApplication.translate("base_crane_parameters_form", u"\u0432\u0441\u043f\u043e\u043c \u043f\u043e\u0434\u044a\u0435\u043c", None))
+        self.gb_files.setTitle(QCoreApplication.translate("base_crane_parameters_form", u"\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b \u0438 \u043f\u0438\u0441\u044c\u043c\u0430 \u0437\u0430\u043a\u0430\u0437\u0447\u0438\u043a\u0430 (\u043f\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u0444\u0430\u0439\u043b\u044b):", None))
+        self.pb_add_files.setText(QCoreApplication.translate("base_crane_parameters_form", u"+ \u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c...", None))
+        self.pb_remove_file.setText(QCoreApplication.translate("base_crane_parameters_form", u"\u0423\u0434\u0430\u043b\u0438\u0442\u044c", None))
     # retranslateUi
 

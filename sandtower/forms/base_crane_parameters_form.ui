@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>527</width>
-    <height>302</height>
+    <width>640</width>
+    <height>420</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -267,8 +267,45 @@
      </layout>
     </widget>
    </item>
+   <item row="2" column="1" colspan="2">
+    <widget class="QGroupBox" name="gb_files">
+     <property name="title">
+      <string>Документы и письма заказчика (перетащите файлы):</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout_files">
+      <item>
+       <widget class="CraneFilesListWidget" name="lw_crane_files"/>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_files">
+        <item>
+         <widget class="QPushButton" name="pb_add_files">
+          <property name="text">
+           <string>+ Добавить...</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pb_remove_file">
+          <property name="text">
+           <string>Удалить</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>CraneFilesListWidget</class>
+   <extends>QListWidget</extends>
+   <header>widgets.crane_files_widget</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

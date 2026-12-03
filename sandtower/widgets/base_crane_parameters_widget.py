@@ -22,6 +22,11 @@ class BaseCraneParametersWidget(QWidget):
         # Делаем кнопку pb_x60 кнопкой-переключателем (залипающей)
         self.ui.pb_x60.setCheckable(True)
         self.ui.pb_x60.toggled.connect(self.on_x60_toggled)
+        # Подключаем кнопки и загрузку сохранённых файлов
+        self.ui.pb_add_files.clicked.connect(self.ui.lw_crane_files.add_files_via_dialog)
+        self.ui.pb_remove_file.clicked.connect(self.ui.lw_crane_files.remove_selected_file)
+        self.ui.lw_crane_files.set_storage_folder("data/crane_files")
+
 
     def on_x60_toggled(self, checked: bool):
         factor = 60.0 if checked else (1.0 / 60.0)
