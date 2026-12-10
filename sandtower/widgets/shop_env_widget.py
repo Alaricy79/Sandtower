@@ -3,7 +3,7 @@ import os
 import sys
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QWidget, QMessageBox, QApplication
-from forms.ui_shop_env_form import Ui_Shop_env
+from ..forms.ui_shop_env_form import Ui_Shop_env
 
 
 def get_config_path(filename: str) -> str:
