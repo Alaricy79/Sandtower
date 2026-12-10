@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>BridgeParametersForm</class>
+ <widget class="QWidget" name="BridgeParametersForm">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>520</width><height>300</height></rect>
+  </property>
+  <property name="windowTitle"><string>Параметры моста</string></property>
+  <layout class="QVBoxLayout" name="verticalLayout_main">
+   <item>
+    <widget class="QGroupBox" name="gb_bridge_parameters">
+     <property name="title"><string>Параметры моста</string></property>
+     <layout class="QFormLayout" name="formLayout_bridge_parameters">
+      <item row="0" column="0"><widget class="QLabel" name="lb_crane_span"><property name="text"><string>Пролёт крана, м</string></property></widget></item>
+      <item row="0" column="1"><widget class="QDoubleSpinBox" name="dsb_crane_span"><property name="decimals"><number>3</number></property></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="lb_bridge_wheel_count"><property name="text"><string>Количество колёс</string></property></widget></item>
+      <item row="1" column="1"><widget class="QSpinBox" name="sb_bridge_wheel_count"><property name="minimum"><number>4</number></property><property name="maximum"><number>16</number></property><property name="singleStep"><number>4</number></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="lb_bridge_wheel_diameter"><property name="text"><string>Диаметр колеса, мм</string></property></widget></item>
+      <item row="2" column="1"><widget class="QDoubleSpinBox" name="dsb_bridge_wheel_diameter"><property name="maximum"><double>5000.000000000000000</double></property><property name="decimals"><number>1</number></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item><spacer name="verticalSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

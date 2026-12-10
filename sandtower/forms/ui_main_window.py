@@ -1,0 +1,79 @@
+# -*- coding: utf-8 -*-
+
+################################################################################
+## Form generated from reading UI file 'main_window.ui'
+##
+## Created by: Qt User Interface Compiler version 6.12.1
+##
+## WARNING! All changes made in this file will be lost when recompiling UI file!
+################################################################################
+
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QApplication, QMainWindow, QMenuBar, QSizePolicy,
+    QStatusBar, QTabWidget, QVBoxLayout, QWidget)
+
+class Ui_MainWindow(object):
+    def setupUi(self, MainWindow):
+        if not MainWindow.objectName():
+            MainWindow.setObjectName(u"MainWindow")
+        MainWindow.resize(1100, 720)
+        self.centralwidget = QWidget(MainWindow)
+        self.centralwidget.setObjectName(u"centralwidget")
+        self.verticalLayout_main = QVBoxLayout(self.centralwidget)
+        self.verticalLayout_main.setObjectName(u"verticalLayout_main")
+        self.tabWidget = QTabWidget(self.centralwidget)
+        self.tabWidget.setObjectName(u"tabWidget")
+        self.tab_crane_parameters = QWidget()
+        self.tab_crane_parameters.setObjectName(u"tab_crane_parameters")
+        self.verticalLayout_crane_parameters = QVBoxLayout(self.tab_crane_parameters)
+        self.verticalLayout_crane_parameters.setObjectName(u"verticalLayout_crane_parameters")
+        self.tabWidget.addTab(self.tab_crane_parameters, "")
+        self.tab_shop_environment = QWidget()
+        self.tab_shop_environment.setObjectName(u"tab_shop_environment")
+        self.verticalLayout_shop_environment = QVBoxLayout(self.tab_shop_environment)
+        self.verticalLayout_shop_environment.setObjectName(u"verticalLayout_shop_environment")
+        self.tabWidget.addTab(self.tab_shop_environment, "")
+        self.tab_additional_parameters = QWidget()
+        self.tab_additional_parameters.setObjectName(u"tab_additional_parameters")
+        self.verticalLayout_additional_parameters = QVBoxLayout(self.tab_additional_parameters)
+        self.verticalLayout_additional_parameters.setObjectName(u"verticalLayout_additional_parameters")
+        self.tabWidget.addTab(self.tab_additional_parameters, "")
+        self.tab_bridge_parameters = QWidget()
+        self.tab_bridge_parameters.setObjectName(u"tab_bridge_parameters")
+        self.verticalLayout_bridge_parameters = QVBoxLayout(self.tab_bridge_parameters)
+        self.verticalLayout_bridge_parameters.setObjectName(u"verticalLayout_bridge_parameters")
+        self.tabWidget.addTab(self.tab_bridge_parameters, "")
+
+        self.verticalLayout_main.addWidget(self.tabWidget)
+
+        MainWindow.setCentralWidget(self.centralwidget)
+        self.menubar = QMenuBar(MainWindow)
+        self.menubar.setObjectName(u"menubar")
+        self.menubar.setGeometry(QRect(0, 0, 1100, 22))
+        MainWindow.setMenuBar(self.menubar)
+        self.statusbar = QStatusBar(MainWindow)
+        self.statusbar.setObjectName(u"statusbar")
+        MainWindow.setStatusBar(self.statusbar)
+
+        self.retranslateUi(MainWindow)
+
+        self.tabWidget.setCurrentIndex(0)
+
+
+        QMetaObject.connectSlotsByName(MainWindow)
+    # setupUi
+
+    def retranslateUi(self, MainWindow):
+        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"Sandtower \u2014 \u043f\u0440\u043e\u0435\u043a\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u043a\u0440\u0430\u043d\u0430", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_crane_parameters), QCoreApplication.translate("MainWindow", u"\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u043a\u0440\u0430\u043d\u0430", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_shop_environment), QCoreApplication.translate("MainWindow", u"\u0423\u0441\u043b\u043e\u0432\u0438\u044f \u044d\u043a\u0441\u043f\u043b\u0443\u0430\u0442\u0430\u0446\u0438\u0438", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_additional_parameters), QCoreApplication.translate("MainWindow", u"\u0414\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u0435\u043b\u044c\u043d\u044b\u0435 \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_bridge_parameters), QCoreApplication.translate("MainWindow", u"\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u043c\u043e\u0441\u0442\u0430", None))
+    # retranslateUi
+

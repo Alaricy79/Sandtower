@@ -224,6 +224,15 @@ class BaseCraneParametersWidget(QWidget):
             )
             return None
 
+    def calculate_defaults(self) -> dict | None:
+        """Вычисляет полный набор значений по текущим основным параметрам."""
+        input_data = self._build_base_input_data()
+        input_data["bridge_mod"] = self.ui.sb_bridge_mode.value()
+        input_data["trolley_mod"] = self.ui.sb_troley_mode.value()
+        if self.ui.cb_aux_hoist.isChecked():
+            input_data["aux_mod"] = self.ui.sb_aux_mode.value()
+        return self._run_crane_processor(input_data)
+
     # --- Фильтр событий для заголовков QGroupBox ---
 
     def _is_groupbox_title_hovered(self, group_box: QGroupBox, pos) -> bool:

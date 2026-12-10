@@ -1,2 +1,5 @@
 pyside6-uic forms/shop_env_form.ui -o forms/ui_shop_env_form.py
 pyside6-uic forms/base_crane_parameters_form.ui -o forms/ui_base_crane_parameters_form.py
+pyside6-uic forms/main_window.ui -o forms/ui_main_window.py
+pyside6-uic forms/additional_parameters_form.ui -o forms/ui_additional_parameters_form.py
+pyside6-uic forms/bridge_parameters_form.ui -o forms/ui_bridge_parameters_form.py

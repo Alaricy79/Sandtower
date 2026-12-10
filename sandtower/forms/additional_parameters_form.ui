@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AdditionalParametersForm</class>
+ <widget class="QWidget" name="AdditionalParametersForm">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>523</width>
+    <height>485</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Дополнительные параметры крана</string>
+  </property>
+  <layout class="QGridLayout" name="gridLayout" columnstretch="2,1">
+   <item row="0" column="0" colspan="2">
+    <widget class="QLabel" name="lb_description">
+     <property name="text">
+      <string>Выберите стандарты комплектующих. Списки загружаются из Excel-справочников crane.</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="0">
+    <widget class="QGroupBox" name="gb_main_hoist">
+     <property name="title">
+      <string>Главный подъём</string>
+     </property>
+     <layout class="QFormLayout" name="formLayout_main_hoist">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lb_main_hook">
+        <property name="text">
+         <string>Крюк</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cb_main_hook"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lb_main_rope">
+        <property name="text">
+         <string>Канат</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="cb_main_rope"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lb_main_reducer">
+        <property name="text">
+         <string>Редуктор</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QComboBox" name="cb_main_reducer"/>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lb_main_motor">
+        <property name="text">
+         <string>Двигатель</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QComboBox" name="cb_main_motor"/>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="lb_main_brake">
+        <property name="text">
+         <string>Тормоз</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QComboBox" name="cb_main_brake"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="1" column="1" rowspan="3">
+   <widget class="QTextBrowser" name="tb_additional_parameters"/>
+   </item>
+   <item row="2" column="0">
+    <widget class="QGroupBox" name="gb_aux_hoist">
+     <property name="title">
+      <string>Вспомогательный подъём</string>
+     </property>
+     <layout class="QFormLayout" name="formLayout_aux_hoist">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lb_aux_hook">
+        <property name="text">
+         <string>Крюк</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cb_aux_hook"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lb_aux_rope">
+        <property name="text">
+         <string>Канат</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="cb_aux_rope"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lb_aux_reducer">
+        <property name="text">
+         <string>Редуктор</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QComboBox" name="cb_aux_reducer"/>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lb_aux_motor">
+        <property name="text">
+         <string>Двигатель</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QComboBox" name="cb_aux_motor"/>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="lb_aux_brake">
+        <property name="text">
+         <string>Тормоз</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QComboBox" name="cb_aux_brake"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="3" column="0">
+    <widget class="QGroupBox" name="gb_bridge">
+     <property name="title">
+      <string>Передвижение моста</string>
+     </property>
+     <layout class="QFormLayout" name="formLayout_bridge">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lb_bridge_reducer">
+        <property name="text">
+         <string>Редуктор</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cb_bridge_reducer"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lb_bridge_motor">
+        <property name="text">
+         <string>Двигатель</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="cb_bridge_motor"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
