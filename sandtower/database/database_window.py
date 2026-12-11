@@ -22,7 +22,9 @@ class DatabaseWindow(QDialog):
     COLUMNS = (
         ("id", "ID"),
         ("name", "Название"),
+        ("customer_name", "Заказчик"),
         ("workshop_name", "Цех"),
+        ("tender_name", "Тендер"),
         ("cap", "Г/п, т"),
         ("aux_cap", "Всп. г/п, т"),
         ("span", "Пролёт, м"),
@@ -42,6 +44,9 @@ class DatabaseWindow(QDialog):
         self.field_combo = QComboBox()
         self.field_combo.addItem("Все поля", None)
         self.field_combo.addItem("Название", "name")
+        self.field_combo.addItem("Заказчик", "customer_name")
+        self.field_combo.addItem("Цех", "workshop_name")
+        self.field_combo.addItem("Тендер", "tender_name")
         for field in (*BASE_FIELDS, *DETAIL_FIELDS):
             self.field_combo.addItem(field, field)
         filters.addWidget(self.field_combo)

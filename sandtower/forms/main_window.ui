@@ -88,14 +88,17 @@
          <item row="2" column="0">
           <widget class="QLabel" name="lb_selected_workshop">
            <property name="text">
-            <string>Цех: не выбран</string>
+            <string>Цех</string>
            </property>
           </widget>
          </item>
          <item row="2" column="1">
+          <widget class="QComboBox" name="cb_crane_workshop"/>
+         </item>
+         <item row="2" column="2">
           <widget class="QPushButton" name="pb_select_workshop">
            <property name="text">
-            <string>Выбрать цех</string>
+            <string>Цехи</string>
            </property>
           </widget>
          </item>
@@ -134,11 +137,39 @@
            </property>
           </widget>
          </item>
+         <item row="9" column="0" colspan="2">
+          <widget class="QPushButton" name="pb_create_pdf">
+           <property name="text">
+            <string>Создать PDF</string>
+           </property>
+          </widget>
+         </item>
          <item row="0" column="1">
           <widget class="QComboBox" name="cb_customers_names"/>
          </item>
+         <item row="0" column="2">
+          <widget class="QPushButton" name="pb_create_customer">
+           <property name="text">
+            <string>Создать заказчика</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="3">
+          <widget class="QPushButton" name="pb_open_customers">
+           <property name="text">
+            <string>Заказчики</string>
+           </property>
+          </widget>
+         </item>
          <item row="1" column="1">
           <widget class="QComboBox" name="cb_tender_id"/>
+         </item>
+         <item row="1" column="2">
+          <widget class="QPushButton" name="pb_create_tender">
+           <property name="text">
+            <string>Создать тендер</string>
+           </property>
+          </widget>
          </item>
          <item row="0" column="0">
           <widget class="QLabel" name="lb_customer">
@@ -154,7 +185,7 @@
            </property>
           </widget>
          </item>
-         <item row="9" column="0">
+         <item row="10" column="0">
           <spacer name="verticalSpacer">
            <property name="orientation">
             <enum>Qt::Vertical</enum>

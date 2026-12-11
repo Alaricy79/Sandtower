@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from ..widgets.shop_env_widget import ShopEnvWidget
 from .db_manager import DatabaseManager
 
 
@@ -22,6 +21,8 @@ class WorkshopEditorDialog(QDialog):
     """Единственное окно, где можно менять сохранённые параметры цеха."""
 
     def __init__(self, database: DatabaseManager, workshop: dict | None = None, parent=None):
+        from ..widgets.shop_env_widget import ShopEnvWidget
+
         super().__init__(parent)
         self.database = database
         self.existing = workshop
@@ -87,6 +88,7 @@ class WorkshopWindow(QDialog):
     COLUMNS = (
         ("id", "ID"),
         ("name", "Название цеха"),
+        ("customer_ids", "Заказчики (ID)"),
         ("climate", "Климат"),
         ("crane_way_rail", "Рельс"),
         ("crane_way_length", "Длина пути, м"),
@@ -149,6 +151,8 @@ class WorkshopWindow(QDialog):
         for row_number, record in enumerate(records):
             for column, (key, _title) in enumerate(self.COLUMNS):
                 value = record.get(key)
+                if key == "customer_ids":
+                    value = ", ".join(str(customer_id) for customer_id in value or [])
                 item = QTableWidgetItem("" if value is None else str(value))
                 if key == "id":
                     item.setData(Qt.ItemDataRole.UserRole, record["id"])

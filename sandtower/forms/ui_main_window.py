@@ -85,10 +85,15 @@ class Ui_MainWindow(object):
 
         self.gridLayout_2.addWidget(self.lb_selected_workshop, 2, 0, 1, 1)
 
+        self.cb_crane_workshop = QComboBox(self.gb_database_connections)
+        self.cb_crane_workshop.setObjectName(u"cb_crane_workshop")
+
+        self.gridLayout_2.addWidget(self.cb_crane_workshop, 2, 1, 1, 1)
+
         self.pb_select_workshop = QPushButton(self.gb_database_connections)
         self.pb_select_workshop.setObjectName(u"pb_select_workshop")
 
-        self.gridLayout_2.addWidget(self.pb_select_workshop, 2, 1, 1, 1)
+        self.gridLayout_2.addWidget(self.pb_select_workshop, 2, 2, 1, 1)
 
         self.lb_this_crane_id = QLabel(self.gb_database_connections)
         self.lb_this_crane_id.setObjectName(u"lb_this_crane_id")
@@ -115,15 +120,35 @@ class Ui_MainWindow(object):
 
         self.gridLayout_2.addWidget(self.pb_open_database, 8, 0, 1, 2)
 
+        self.pb_create_pdf = QPushButton(self.gb_database_connections)
+        self.pb_create_pdf.setObjectName(u"pb_create_pdf")
+
+        self.gridLayout_2.addWidget(self.pb_create_pdf, 9, 0, 1, 2)
+
         self.cb_customers_names = QComboBox(self.gb_database_connections)
         self.cb_customers_names.setObjectName(u"cb_customers_names")
 
         self.gridLayout_2.addWidget(self.cb_customers_names, 0, 1, 1, 1)
 
+        self.pb_create_customer = QPushButton(self.gb_database_connections)
+        self.pb_create_customer.setObjectName(u"pb_create_customer")
+
+        self.gridLayout_2.addWidget(self.pb_create_customer, 0, 2, 1, 1)
+
+        self.pb_open_customers = QPushButton(self.gb_database_connections)
+        self.pb_open_customers.setObjectName(u"pb_open_customers")
+
+        self.gridLayout_2.addWidget(self.pb_open_customers, 0, 3, 1, 1)
+
         self.cb_tender_id = QComboBox(self.gb_database_connections)
         self.cb_tender_id.setObjectName(u"cb_tender_id")
 
         self.gridLayout_2.addWidget(self.cb_tender_id, 1, 1, 1, 1)
+
+        self.pb_create_tender = QPushButton(self.gb_database_connections)
+        self.pb_create_tender.setObjectName(u"pb_create_tender")
+
+        self.gridLayout_2.addWidget(self.pb_create_tender, 1, 2, 1, 1)
 
         self.lb_customer = QLabel(self.gb_database_connections)
         self.lb_customer.setObjectName(u"lb_customer")
@@ -137,7 +162,7 @@ class Ui_MainWindow(object):
 
         self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
-        self.gridLayout_2.addItem(self.verticalSpacer, 9, 0, 1, 1)
+        self.gridLayout_2.addItem(self.verticalSpacer, 10, 0, 1, 1)
 
 
         self.horizontalLayout.addWidget(self.gb_database_connections)
@@ -179,13 +204,17 @@ class Ui_MainWindow(object):
         self.pb_fill_defaults.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u0432\u0441\u0435 \u0443\u043c\u043e\u043b\u0447\u0430\u043d\u0438\u044f", None))
         self.gb_database_connections.setTitle(QCoreApplication.translate("MainWindow", u"\u0414\u0430\u043d\u043d\u044b\u0435", None))
         self.pb_save_to_database.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0432 \u0431\u0430\u0437\u0443", None))
-        self.lb_selected_workshop.setText(QCoreApplication.translate("MainWindow", u"\u0426\u0435\u0445: \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u043d", None))
-        self.pb_select_workshop.setText(QCoreApplication.translate("MainWindow", u"\u0412\u044b\u0431\u0440\u0430\u0442\u044c \u0446\u0435\u0445", None))
+        self.lb_selected_workshop.setText(QCoreApplication.translate("MainWindow", u"\u0426\u0435\u0445", None))
+        self.pb_select_workshop.setText(QCoreApplication.translate("MainWindow", u"\u0426\u0435\u0445\u0438", None))
         self.lb_this_crane_id.setText(QCoreApplication.translate("MainWindow", u"ID \u043a\u0440\u0430\u043d\u0430: \u0435\u0449\u0451 \u043d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d", None))
         self.le_this_crane_name.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u043a\u0440\u0430\u043d\u0430", None))
         self.pb_create_new_crane.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u043d\u043e\u0432\u044b\u0439 \u043a\u0440\u0430\u043d", None))
         self.pb_save_as_new_crane.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u043a\u0430\u043a \u043d\u043e\u0432\u044b\u0439 \u043a\u0440\u0430\u043d", None))
         self.pb_open_database.setText(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0431\u0430\u0437\u0443 \u043a\u0440\u0430\u043d\u043e\u0432", None))
+        self.pb_create_pdf.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0437\u0434\u0430\u0442\u044c PDF", None))
+        self.pb_create_customer.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0437\u0430\u043a\u0430\u0437\u0447\u0438\u043a\u0430", None))
+        self.pb_open_customers.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u043a\u0430\u0437\u0447\u0438\u043a\u0438", None))
+        self.pb_create_tender.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0442\u0435\u043d\u0434\u0435\u0440", None))
         self.lb_customer.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u043a\u0430\u0437\u0447\u0438\u043a", None))
         self.lb_tender.setText(QCoreApplication.translate("MainWindow", u"\u0422\u0435\u043d\u0434\u0435\u0440", None))
     # retranslateUi
