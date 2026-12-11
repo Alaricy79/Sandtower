@@ -22,6 +22,7 @@ class DatabaseWindow(QDialog):
     COLUMNS = (
         ("id", "ID"),
         ("name", "Название"),
+        ("workshop_name", "Цех"),
         ("cap", "Г/п, т"),
         ("aux_cap", "Всп. г/п, т"),
         ("span", "Пролёт, м"),

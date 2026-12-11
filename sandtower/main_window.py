@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QGroupBox, QMainWindow, QMessageBox
 from crane import crane
 
 from .forms.ui_main_window import Ui_MainWindow
-from .database import DatabaseManager, DatabaseWindow
+from .database import DatabaseManager, DatabaseWindow, WorkshopWindow
 from .widgets.additional_parameters_widget import AdditionalParametersWidget
 from .widgets.base_crane_parameters_widget import BaseCraneParametersWidget
 from .widgets.crane_standards_widget import CraneStandardsWidget
@@ -24,6 +24,7 @@ class MainWindow(QMainWindow):
         self.ui.setupUi(self)
         self.database = DatabaseManager()
         self.current_crane_id = None
+        self.current_workshop_id = None
         self.shop_environment = ShopEnvWidget(self.ui.tab_shop_environment)
         self.crane_parameters = BaseCraneParametersWidget(self.ui.tab_crane_parameters)
         self.additional_parameters = AdditionalParametersWidget(self.ui.tab_additional_parameters)
@@ -33,6 +34,9 @@ class MainWindow(QMainWindow):
         self.ui.verticalLayout_crane_parameters.addWidget(self.crane_parameters)
         self.ui.verticalLayout_additional_parameters.addWidget(self.additional_parameters)
         self.ui.verticalLayout_crane_standards.addWidget(self.crane_standards)
+        # Условия цеха и пролёт редактируются только в карточке цеха.
+        self.shop_environment.setEnabled(False)
+        self.crane_parameters.ui.dsb_span.setEnabled(False)
 
         # Задаём стиль непосредственно группам: так заголовки остаются жирными
         # и не меняют начертание названий компонентов внутри групп.
@@ -44,20 +48,6 @@ class MainWindow(QMainWindow):
         ):
             for group_box in page.findChildren(QGroupBox):
                 group_box.setStyleSheet("QGroupBox::title { font-weight: 700; }")
-
-        self._shared_span_fields = (
-            self.shop_environment.ui.dsb_span,
-            self.crane_parameters.ui.dsb_span,
-        )
-        self._syncing_span = False
-        first_span, second_span = self._shared_span_fields
-        first_span.valueChanged.connect(
-            lambda _value: self._sync_span(first_span, second_span)
-        )
-        second_span.valueChanged.connect(
-            lambda _value: self._sync_span(second_span, first_span)
-        )
-        self._sync_span(first_span, second_span)
 
         aux_toggle = self.crane_parameters.ui.cb_has_aux_hoist
         aux_toggle.toggled.connect(self.additional_parameters.set_aux_hoist_enabled)
@@ -79,20 +69,7 @@ class MainWindow(QMainWindow):
             lambda: self.save_crane_to_database(as_new=True)
         )
         self.ui.pb_open_database.clicked.connect(self.open_database_window)
-
-    def _sync_span(self, source, target):
-        """Синхронизирует поля пролёта без встречного вызова valueChanged."""
-        if self._syncing_span:
-            return
-        self._syncing_span = True
-        try:
-            value = source.value()
-            if target.value() != value:
-                previous_state = target.blockSignals(True)
-                target.setValue(value)
-                target.blockSignals(previous_state)
-        finally:
-            self._syncing_span = False
+        self.ui.pb_select_workshop.clicked.connect(self.open_workshop_window)
 
     def collect_input_data(self) -> dict:
         """Объединяет данные всех четырёх страниц по ключам input_description."""
@@ -204,6 +181,13 @@ class MainWindow(QMainWindow):
 
     def save_crane_to_database(self, as_new: bool = False):
         """Проверяет и сохраняет запись; при as_new всегда выдаёт новый ID."""
+        if self.current_workshop_id is None:
+            QMessageBox.warning(
+                self,
+                "Не выбран цех",
+                "Сначала выберите существующий цех или создайте его из текущих условий.",
+            )
+            return
         if not self.save_and_validate_inputs():
             return
         name = self.ui.le_this_crane_name.text().strip()
@@ -232,6 +216,7 @@ class MainWindow(QMainWindow):
                 form_data=form_data,
                 file_paths=file_paths,
                 crane_id=None if as_new else self.current_crane_id,
+                workshop_id=self.current_workshop_id,
             )
         except Exception as error:
             QMessageBox.critical(self, "Ошибка базы данных", f"Не удалось сохранить кран:\n{error}")
@@ -239,6 +224,45 @@ class MainWindow(QMainWindow):
 
         self.ui.lb_this_crane_id.setText(f"ID крана: {self.current_crane_id}")
         self.ui.statusbar.showMessage(f"Кран «{name}» сохранён в базе данных.")
+
+    def open_workshop_window(self):
+        window = WorkshopWindow(
+            self.database,
+            self.current_workshop_id,
+            self,
+        )
+        window.workshop_selected.connect(self.select_workshop)
+        window.exec()
+
+    def select_workshop(self, workshop: dict):
+        """Связывает редактируемый кран с цехом и подставляет его условия."""
+        if self.current_workshop_id is not None and self.current_workshop_id != workshop["id"]:
+            old_span = self.crane_parameters.ui.dsb_span.value()
+            new_span = workshop.get("span")
+            old_rail = self.shop_environment.ui.cb_crane_way_rail.currentData()
+            new_rail = workshop.get("crane_way_rail")
+            changes = []
+            if new_span is None or abs(old_span - float(new_span)) > 1e-6:
+                old_text = f"{old_span:g} м" if old_span else "не задан"
+                new_text = f"{float(new_span):g} м" if new_span is not None else "не задан"
+                changes.append(f"пролёт: {old_text} → {new_text}")
+            if old_rail != new_rail:
+                changes.append(f"рельс: {old_rail or 'не задан'} → {new_rail or 'не задан'}")
+            if changes:
+                QMessageBox.warning(
+                    self,
+                    "Параметры цеха изменятся",
+                    "При переназначении цеха параметры крана будут заменены:\n\n"
+                    + "\n".join(changes),
+                )
+        self.current_workshop_id = workshop["id"]
+        self.shop_environment.apply_data(workshop)
+        if workshop.get("span") is not None:
+            self.crane_parameters.ui.dsb_span.setValue(float(workshop["span"]))
+        self.shop_environment.setEnabled(False)
+        self.crane_parameters.ui.dsb_span.setEnabled(False)
+        self.ui.lb_selected_workshop.setText(f"Цех: {workshop['name']} (ID {workshop['id']})")
+        self.ui.statusbar.showMessage(f"Для крана выбран цех «{workshop['name']}».")
 
     def create_new_crane(self):
         """Очищает форму для новой конфигурации, не меняя сохранённые записи."""
@@ -269,9 +293,13 @@ class MainWindow(QMainWindow):
         self.additional_parameters.apply_data({})
         self.crane_standards.apply_data({})
         self.current_crane_id = None
+        self.current_workshop_id = None
         self.validated_data = None
         self.ui.le_this_crane_name.clear()
         self.ui.lb_this_crane_id.setText("ID крана: ещё не сохранён")
+        self.ui.lb_selected_workshop.setText("Цех: не выбран")
+        self.shop_environment.setEnabled(False)
+        self.crane_parameters.ui.dsb_span.setEnabled(False)
         self.input_data = self.collect_input_data()
         self.ui.tb_input_summary.clear()
         self.ui.statusbar.showMessage("Форма очищена. Заполните данные нового крана.")
@@ -302,6 +330,17 @@ class MainWindow(QMainWindow):
         self.crane_parameters.ui.lw_crane_files.set_files(data.get("_file_paths", []))
 
         self.current_crane_id = record["id"]
+        self.current_workshop_id = record["workshop_id"]
+        if record["workshop"]:
+            self.ui.lb_selected_workshop.setText(
+                f"Цех: {record['workshop']['name']} (ID {self.current_workshop_id})"
+            )
+            self.shop_environment.setEnabled(False)
+            self.crane_parameters.ui.dsb_span.setEnabled(False)
+        else:
+            self.ui.lb_selected_workshop.setText("Цех: не выбран")
+            self.shop_environment.setEnabled(False)
+            self.crane_parameters.ui.dsb_span.setEnabled(False)
         self.ui.le_this_crane_name.setText(record["name"])
         self.ui.lb_this_crane_id.setText(f"ID крана: {self.current_crane_id}")
         self.input_data = self.collect_input_data()

@@ -171,12 +171,14 @@ class ShopEnvWidget(QWidget):
                 slider.setValue(int(data[key]))
         if data.get("crane_way_length") is not None:
             self.ui.sb_crane_way_length.setValue(int(data["crane_way_length"]))
+        if "span" in data:
+            self.ui.dsb_span.setValue(0 if data["span"] is None else float(data["span"]))
         rail_index = self.ui.cb_crane_way_rail.findData(data.get("crane_way_rail"))
         if rail_index >= 0:
             self.ui.cb_crane_way_rail.setCurrentIndex(rail_index)
         for widget, value in (
-            (self.ui.cb_current, form_state.get("current")),
-            (self.ui.cb_crane_feeding, form_state.get("feeding")),
+            (self.ui.cb_current, data.get("current", form_state.get("current"))),
+            (self.ui.cb_crane_feeding, data.get("feeding", form_state.get("feeding"))),
         ):
             index = widget.findText(value) if value else -1
             if index >= 0:
