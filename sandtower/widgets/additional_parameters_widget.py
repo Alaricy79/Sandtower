@@ -1,16 +1,10 @@
-"""Выбор стандартов оборудования из Excel-справочников пакета crane."""
-
-from html import escape
+"""Числовые и логические параметры моста, лебёдок и тележек."""
 
 from PySide6.QtCore import QEvent, Qt, Signal
-from PySide6.QtWidgets import (
-    QApplication,
-    QGroupBox,
-    QStyle,
-    QStyleOptionGroupBox,
-    QWidget,
-)
+from pathlib import Path
 
+from PySide6.QtWidgets import QCheckBox, QComboBox, QDoubleSpinBox, QGroupBox, QSpinBox, QStyle, QStyleOptionGroupBox, QWidget
+from openpyxl import load_workbook
 from crane import crane
 
 from ..forms.ui_additional_parameters_form import Ui_AdditionalParametersForm
@@ -20,180 +14,125 @@ class AdditionalParametersWidget(QWidget):
     defaults_requested = Signal(str)
     data_changed = Signal(dict)
 
-    STANDARD_FIELDS = {
-        "std_hook": ("cb_main_hook", "hooks_/"),
-        "std_rope": ("cb_main_rope", "ropes_/"),
-        "std_hoist_red": ("cb_main_reducer", "reductors_/"),
-        "std_hoist_mot": ("cb_main_motor", "motors_/"),
-        "std_hoist_brake": ("cb_main_brake", "brakes_/"),
-        "aux_std_hook": ("cb_aux_hook", "hooks_/"),
-        "aux_std_rope": ("cb_aux_rope", "ropes_/"),
-        "aux_std_hoist_red": ("cb_aux_reducer", "reductors_/"),
-        "aux_std_hoist_mot": ("cb_aux_motor", "motors_/"),
-        "aux_std_hoist_brake": ("cb_aux_brake", "brakes_/"),
-        "std_bridge_red": ("cb_bridge_reducer", "reductors_/"),
-        "std_bridge_mot": ("cb_bridge_motor", "motors_/"),
+    GROUPS = {
+        "bridge": ("gb_bridge_parameters", ("qnt_bridge_wheel", "qnt_bridge_drive")),
+        "main": ("gb_main_hoist", ("n_ropes", "n_drum", "qnt_drums", "qnt_red", "qnt_mot", "qnt_brake", "qnt_hooks", "drum_diam", "gripperty")),
+        "aux": ("gb_aux_hoist", ("aux_n_ropes", "aux_n_drum", "aux_qnt_drums", "aux_qnt_red", "aux_qnt_mot", "aux_qnt_brake", "aux_qnt_hooks", "aux_drum_diam", "aux_gripperty", "is_aux_trolley", "aux_trolley_speed", "aux_qnt_trolley_wheel", "aux_qnt_trolley_drive", "aux_trolley_mod")),
+        "trolley": ("gb_trolley_parameters", ("qnt_trolley_wheel", "qnt_trolley_drive", "trolley_rail")),
     }
-
-    DEFAULT_FIELDS = {
-        "main": (
-            "std_hook", "std_rope", "std_hoist_red", "std_hoist_mot",
-            "std_hoist_brake",
-        ),
-        "aux": (
-            "aux_std_hook", "aux_std_rope", "aux_std_hoist_red",
-            "aux_std_hoist_mot", "aux_std_hoist_brake",
-        ),
-        "bridge": ("std_bridge_red", "std_bridge_mot"),
-    }
-
-    FIELD_LABELS = {
-        "std_hook": "Крюк",
-        "std_rope": "Канат",
-        "std_hoist_red": "Редуктор",
-        "std_hoist_mot": "Двигатель",
-        "std_hoist_brake": "Тормоз",
-        "aux_std_hook": "Крюк",
-        "aux_std_rope": "Канат",
-        "aux_std_hoist_red": "Редуктор",
-        "aux_std_hoist_mot": "Двигатель",
-        "aux_std_hoist_brake": "Тормоз",
-        "std_bridge_red": "Редуктор",
-        "std_bridge_mot": "Двигатель",
-    }
+    BOOL_FIELDS = {"gripperty", "aux_gripperty", "is_aux_trolley"}
+    TEXT_FIELDS = {"trolley_rail"}
+    DIAMETER_FIELDS = {"drum_diam", "aux_drum_diam"}
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.ui = Ui_AdditionalParametersForm()
         self.ui.setupUi(self)
+        self._load_drum_diameters()
+        self._load_trolley_rails()
+        self.group_defaults = {}
+        self.field_widgets = {}
+        for group, (box_name, fields) in self.GROUPS.items():
+            box = getattr(self.ui, box_name)
+            self.group_defaults[box] = group
+            box.installEventFilter(self)
+            box.setMouseTracking(True)
+            for key in fields:
+                prefix = "cb_" if key in self.BOOL_FIELDS | self.TEXT_FIELDS | self.DIAMETER_FIELDS else ("dsb_" if key.endswith("speed") else "sb_")
+                widget = getattr(self.ui, prefix + key)
+                self.field_widgets[key] = widget
+                if key in self.DIAMETER_FIELDS:
+                    widget.addItem("— не задано —", None)
+                    for diameter in self.drum_diameters:
+                        widget.addItem(str(diameter), diameter)
+                signal = widget.currentTextChanged if isinstance(widget, QComboBox) else widget.toggled if isinstance(widget, QCheckBox) else widget.valueChanged
+                signal.connect(self._emit_data_changed)
+        self.set_aux_hoist_enabled(False)
 
-        self.combos = {}
-        for field_name, (widget_name, folder) in self.STANDARD_FIELDS.items():
-            combo = getattr(self.ui, widget_name)
-            self.combos[field_name] = combo
-            self._load_standards(combo, folder)
-            combo.currentIndexChanged.connect(self._emit_data_changed)
-            combo.currentIndexChanged.connect(self.update_summary)
+    def _load_drum_diameters(self):
+        config_path = Path(__file__).resolve().parents[1] / "configs" / "crane_config.json"
+        try:
+            import json
+            data = json.loads(config_path.read_text(encoding="utf-8"))
+            self.drum_diameters = [int(value) for value in data.get("drum_diameters", [])]
+        except (OSError, ValueError, TypeError):
+            self.drum_diameters = []
 
-        self.groupbox_defaults = {
-            self.ui.gb_main_hoist: "main",
-            self.ui.gb_aux_hoist: "aux",
-            self.ui.gb_bridge: "bridge",
-        }
-        for group_box in self.groupbox_defaults:
-            group_box.installEventFilter(self)
-            group_box.setMouseTracking(True)
-
-        self.update_summary()
-
-    @staticmethod
-    def _load_standards(combo, folder: str):
-        combo.clear()
-        combo.addItem("— не задано —", None)
-        standards = crane.std_dic(folder)
-        for standard_name in sorted(standards, key=str.casefold):
-            combo.addItem(standard_name, standard_name)
+    def _load_trolley_rails(self):
+        """Загружает названия рельсов из Crane/crane_utils/RailsAll.xlsx."""
+        path = Path(crane.__file__).resolve().parent / "crane_utils" / "RailsAll.xlsx"
+        if not path.exists():
+            return
+        try:
+            sheet = load_workbook(path, read_only=True, data_only=True).active
+            rows = sheet.iter_rows(values_only=True)
+            headers = next(rows)
+            name_col = headers.index("name")
+            names = sorted({str(row[name_col]).strip() for row in rows if row[name_col]}, key=str.casefold)
+            self.ui.cb_trolley_rail.addItems(names)
+        except (OSError, ValueError, StopIteration):
+            return
 
     def set_aux_hoist_enabled(self, enabled: bool):
         self.ui.gb_aux_hoist.setEnabled(enabled)
-        self.update_summary()
+        self._emit_data_changed()
 
     def get_data(self) -> dict:
-        """Возвращает стандарты в формате, который ожидает CraneProcessor."""
         data = {}
-        for field_name, (_, folder) in self.STANDARD_FIELDS.items():
-            combo = self.combos[field_name]
-            standard_name = combo.currentData()
-            if field_name.startswith("aux_") and not self.ui.gb_aux_hoist.isEnabled():
-                standard_name = None
-            data[field_name] = (
-                {"name": standard_name, "path": folder}
-                if standard_name
-                else None
-            )
+        for key, widget in self.field_widgets.items():
+            if key.startswith("aux_") or key == "is_aux_trolley":
+                if not self.ui.gb_aux_hoist.isEnabled():
+                    continue
+            if isinstance(widget, QCheckBox):
+                value = widget.isChecked()
+            elif isinstance(widget, QComboBox):
+                value = widget.currentData() if key in self.DIAMETER_FIELDS else widget.currentText().strip() or None
+            else:
+                value = widget.value()
+                if value == 0:
+                    value = None
+            data[key] = value
         return data
 
-    def apply_defaults(self, result_data: dict, group: str | None = None):
-        """Выбирает стандарты по умолчанию для указанной группы или всех групп."""
-        fields = (
-            self.DEFAULT_FIELDS[group]
-            if group is not None
-            else tuple(self.combos)
-        )
-        for field_name in fields:
-            combo = self.combos[field_name]
-            value = result_data.get(field_name)
-            if not isinstance(value, dict):
+    def apply_defaults(self, result_data: dict, group: str):
+        if group not in self.GROUPS:
+            return
+        _, keys = self.GROUPS[group]
+        for key in keys:
+            widget = self.field_widgets[key]
+            value = result_data.get(key)
+            if value is None:
                 continue
-            index = combo.findData(value.get("name"))
-            if index >= 0:
-                combo.setCurrentIndex(index)
-
-    def update_summary(self, *_):
-        """Показывает выбранные стандарты в текстовом браузере формы."""
-        sections = [
-            ("Главный подъём", self.DEFAULT_FIELDS["main"]),
-        ]
-        if self.ui.gb_aux_hoist.isEnabled():
-            sections.append(("Вспомогательный подъём", self.DEFAULT_FIELDS["aux"]))
-        sections.append(("Передвижение моста", self.DEFAULT_FIELDS["bridge"]))
-
-        section_html = []
-        for title, field_names in sections:
-            rows = []
-            for field_name in field_names:
-                selected = self.combos[field_name].currentData()
-                value = escape(str(selected)) if selected else "<i>не выбран</i>"
-                rows.append(
-                    f"<li>{self.FIELD_LABELS[field_name]}: <b>{value}</b></li>"
-                )
-            section_html.append(f"<h4>{title}</h4><ul>{''.join(rows)}</ul>")
-
-        html = """
-        <style>
-            h3 { margin-bottom: 6px; color: #1f3a52; }
-            h4 { margin-top: 10px; margin-bottom: 4px; color: #2c4d6b; }
-            ul { margin-top: 0; margin-bottom: 6px; padding-left: 20px; }
-        </style>
-        <h3>Выбранные стандарты</h3>
-        """ + "".join(section_html)
-        self.ui.tb_additional_parameters.setHtml(html)
-
-    @staticmethod
-    def _title_rect(group_box: QGroupBox):
-        option = QStyleOptionGroupBox()
-        group_box.initStyleOption(option)
-        return group_box.style().subControlRect(
-            QStyle.ComplexControl.CC_GroupBox,
-            option,
-            QStyle.SubControl.SC_GroupBoxLabel,
-            group_box,
-        )
-
-    def eventFilter(self, watched, event):
-        if watched in self.groupbox_defaults:
-            if event.type() == QEvent.Type.MouseMove:
-                if self._title_rect(watched).contains(event.position().toPoint()):
-                    watched.setCursor(Qt.CursorShape.PointingHandCursor)
-                else:
-                    watched.unsetCursor()
-            elif (
-                event.type() == QEvent.Type.MouseButtonDblClick
-                and event.button() == Qt.MouseButton.LeftButton
-                and self._title_rect(watched).contains(event.position().toPoint())
-            ):
-                self.defaults_requested.emit(self.groupbox_defaults[watched])
-                return True
-        return super().eventFilter(watched, event)
+            if isinstance(widget, QCheckBox):
+                widget.setChecked(bool(value))
+            elif isinstance(widget, QComboBox):
+                index = widget.findData(value) if key in self.DIAMETER_FIELDS else widget.findText(str(value))
+                if index >= 0:
+                    widget.setCurrentIndex(index)
+            else:
+                widget.setValue(value)
 
     def _emit_data_changed(self, *_):
         self.data_changed.emit(self.get_data())
 
-
-if __name__ == "__main__":
-    import sys
-
-    app = QApplication(sys.argv)
-    window = AdditionalParametersWidget()
-    window.show()
-    sys.exit(app.exec())
+    def eventFilter(self, watched, event):
+        if watched in self.group_defaults:
+            option = QStyleOptionGroupBox()
+            watched.initStyleOption(option)
+            title_rect = watched.style().subControlRect(
+                QStyle.ComplexControl.CC_GroupBox,
+                option,
+                QStyle.SubControl.SC_GroupBoxLabel,
+                watched,
+            )
+            if event.type() == QEvent.Type.MouseMove:
+                if title_rect.contains(event.position().toPoint()):
+                    watched.setCursor(Qt.CursorShape.PointingHandCursor)
+                else:
+                    watched.unsetCursor()
+            elif (event.type() == QEvent.Type.MouseButtonDblClick
+                  and event.button() == Qt.MouseButton.LeftButton
+                  and title_rect.contains(event.position().toPoint())):
+                self.defaults_requested.emit(self.group_defaults[watched])
+                return True
+        return super().eventFilter(watched, event)

@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <ui version="4.0">
- <class>base_crane_parameters_form</class>
+ <class>BaseCraneParametersForm</class>
  <widget class="QWidget" name="base_crane_parameters_form">
   <property name="geometry">
    <rect>
@@ -17,7 +17,7 @@
    <item>
     <widget class="QTabWidget" name="tabWidget">
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="tab_base_params">
       <attribute name="title">
@@ -31,7 +31,7 @@
          </property>
          <layout class="QGridLayout" name="gridLayout" columnstretch="1,4">
           <item row="0" column="0">
-           <widget class="QDoubleSpinBox" name="dsb_cap"/>
+           <widget class="QDoubleSpinBox" name="dsb_cap" />
           </item>
           <item row="0" column="1">
            <widget class="QLabel" name="lb_cap">
@@ -41,14 +41,14 @@
            </widget>
           </item>
           <item row="1" column="0" colspan="2">
-           <widget class="QCheckBox" name="cb_aux_hoist">
+           <widget class="QCheckBox" name="cb_has_aux_hoist">
             <property name="text">
              <string>Вспом подъем</string>
             </property>
            </widget>
           </item>
           <item row="2" column="0">
-           <widget class="QDoubleSpinBox" name="dsb_aux_cap"/>
+           <widget class="QDoubleSpinBox" name="dsb_aux_cap" />
           </item>
          </layout>
         </widget>
@@ -60,7 +60,7 @@
          </property>
          <layout class="QGridLayout" name="gridLayout_4" columnstretch="1,0">
           <item row="0" column="0">
-           <widget class="QSpinBox" name="sb_crane_mode">
+           <widget class="QSpinBox" name="sb_mod">
             <property name="wrapping">
              <bool>false</bool>
             </property>
@@ -76,7 +76,7 @@
            </widget>
           </item>
           <item row="0" column="1">
-           <widget class="QLabel" name="lb_crane_mode">
+           <widget class="QLabel" name="lb_mod">
             <property name="text">
              <string>крана</string>
             </property>
@@ -110,7 +110,7 @@
            </widget>
           </item>
           <item row="3" column="0">
-           <widget class="QSpinBox" name="sb_aux_mode">
+           <widget class="QSpinBox" name="sb_aux_mod">
             <property name="prefix">
              <string>M</string>
             </property>
@@ -123,14 +123,14 @@
            </widget>
           </item>
           <item row="3" column="1">
-           <widget class="QLabel" name="lb_aux_mode">
+           <widget class="QLabel" name="lb_aux_mod">
             <property name="text">
              <string>вспом подъема</string>
             </property>
            </widget>
           </item>
           <item row="4" column="0">
-           <widget class="QSpinBox" name="sb_bridge_mode">
+           <widget class="QSpinBox" name="sb_bridge_mod">
             <property name="prefix">
              <string>M</string>
             </property>
@@ -143,14 +143,14 @@
            </widget>
           </item>
           <item row="4" column="1">
-           <widget class="QLabel" name="lb_bridge_mode">
+           <widget class="QLabel" name="lb_bridge_mod">
             <property name="text">
              <string>моста</string>
             </property>
            </widget>
           </item>
           <item row="5" column="0">
-           <widget class="QSpinBox" name="sb_troley_mode">
+           <widget class="QSpinBox" name="sb_trolley_mod">
             <property name="prefix">
              <string>M</string>
             </property>
@@ -163,7 +163,7 @@
            </widget>
           </item>
           <item row="5" column="1">
-           <widget class="QLabel" name="lb_trolley_mode">
+           <widget class="QLabel" name="lb_trolley_mod">
             <property name="text">
              <string>тележки</string>
             </property>
@@ -179,27 +179,27 @@
          </property>
          <layout class="QGridLayout" name="gridLayout_3" columnstretch="1,4">
           <item row="0" column="0">
-           <widget class="QDoubleSpinBox" name="dsb_cap_speed"/>
+           <widget class="QDoubleSpinBox" name="dsb_hoist_speed" />
           </item>
           <item row="0" column="1">
-           <widget class="QLabel" name="lb_cap_speed">
+           <widget class="QLabel" name="lb_hoist_speed">
             <property name="text">
              <string>главный подъем</string>
             </property>
            </widget>
           </item>
           <item row="1" column="0">
-           <widget class="QDoubleSpinBox" name="dsb_aux_speed"/>
+           <widget class="QDoubleSpinBox" name="dsb_aux_hoist_speed" />
           </item>
           <item row="1" column="1">
-           <widget class="QLabel" name="lb_aux_speed">
+           <widget class="QLabel" name="lb_aux_hoist_speed">
             <property name="text">
              <string>вспом подъем</string>
             </property>
            </widget>
           </item>
           <item row="2" column="0">
-           <widget class="QDoubleSpinBox" name="dsb_bridge_speed"/>
+           <widget class="QDoubleSpinBox" name="dsb_bridge_speed" />
           </item>
           <item row="2" column="1">
            <widget class="QLabel" name="lb_bridge_speed">
@@ -209,7 +209,7 @@
            </widget>
           </item>
           <item row="4" column="0">
-           <widget class="QDoubleSpinBox" name="dsb_trolley_speed"/>
+           <widget class="QDoubleSpinBox" name="dsb_trolley_speed" />
           </item>
           <item row="4" column="1">
            <widget class="QLabel" name="lb_trolley_speed">
@@ -233,7 +233,7 @@
          <property name="title">
           <string>Пролет крана, м</string>
          </property>
-         <widget class="QDoubleSpinBox" name="dsb_crane_span">
+         <widget class="QDoubleSpinBox" name="dsb_span">
           <property name="geometry">
            <rect>
             <x>10</x>
@@ -255,17 +255,17 @@
          </property>
          <layout class="QGridLayout" name="gridLayout_2" columnstretch="1,4">
           <item row="0" column="0">
-           <widget class="QDoubleSpinBox" name="dsb_main_height"/>
+           <widget class="QDoubleSpinBox" name="dsb_height" />
           </item>
           <item row="0" column="1">
-           <widget class="QLabel" name="lb_main_height">
+           <widget class="QLabel" name="lb_height">
             <property name="text">
              <string>главный подъем</string>
             </property>
            </widget>
           </item>
           <item row="1" column="0">
-           <widget class="QDoubleSpinBox" name="dsb_aux_height"/>
+           <widget class="QDoubleSpinBox" name="dsb_aux_height" />
           </item>
           <item row="1" column="1">
            <widget class="QLabel" name="lb_aux_height">
@@ -284,7 +284,7 @@
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_files">
           <item>
-           <widget class="CraneFilesListWidget" name="lw_crane_files"/>
+           <widget class="CraneFilesListWidget" name="lw_crane_files" />
           </item>
           <item>
            <layout class="QHBoxLayout" name="horizontalLayout_files">
@@ -315,7 +315,7 @@
       </attribute>
       <layout class="QGridLayout" name="gridLayout_6">
        <item row="0" column="0">
-        <widget class="QTextBrowser" name="tb_base_parameters"/>
+        <widget class="QTextBrowser" name="tb_base_parameters" />
        </item>
       </layout>
      </widget>
@@ -327,9 +327,9 @@
   <customwidget>
    <class>CraneFilesListWidget</class>
    <extends>QListWidget</extends>
-   <header>widgets.crane_files_widget</header>
+   <header>sandtower.widgets.crane_files_widget</header>
   </customwidget>
  </customwidgets>
- <resources/>
- <connections/>
+ <resources />
+ <connections />
 </ui>

@@ -10,21 +10,23 @@ from PySide6.QtWidgets import (
     QStyleOptionGroupBox,
 )
 from crane import crane
-from ..forms.ui_base_crane_parameters_form import Ui_base_crane_parameters_form
+from ..forms.ui_base_crane_parameters_form import Ui_BaseCraneParametersForm
 
 
 class BaseCraneParametersWidget(QWidget):
+    data_changed = Signal(dict)
+
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.ui = Ui_base_crane_parameters_form()
+        self.ui = Ui_BaseCraneParametersForm()
         self.ui.setupUi(self)
 
         # Возвращаем фокус на первую вкладку при запуске (в .ui сохранилась 1-я)
         self.ui.tabWidget.setCurrentIndex(0)
 
         self.speed_boxes = [
-            self.ui.dsb_cap_speed,
-            self.ui.dsb_aux_speed,
+            self.ui.dsb_hoist_speed,
+            self.ui.dsb_aux_hoist_speed,
             self.ui.dsb_bridge_speed,
             self.ui.dsb_trolley_speed,
         ]
@@ -34,26 +36,26 @@ class BaseCraneParametersWidget(QWidget):
         # Режимы механизмов
         self.machinery_mode_boxes = [
             self.ui.sb_cap_mode,
-            self.ui.sb_aux_mode,
-            self.ui.sb_bridge_mode,
-            self.ui.sb_troley_mode,
+            self.ui.sb_aux_mod,
+            self.ui.sb_bridge_mod,
+            self.ui.sb_trolley_mod,
         ]
-        self.ui.sb_crane_mode.valueChanged.connect(self.on_crane_mode_changed)
+        self.ui.sb_mod.valueChanged.connect(self.on_crane_mode_changed)
 
         # Виджеты и подписи вспомогательного подъёма
         self.aux_widgets = [
             self.ui.dsb_aux_cap,
-            self.ui.sb_aux_mode,
-            self.ui.lb_aux_mode,
-            self.ui.dsb_aux_speed,
-            self.ui.lb_aux_speed,
+            self.ui.sb_aux_mod,
+            self.ui.lb_aux_mod,
+            self.ui.dsb_aux_hoist_speed,
+            self.ui.lb_aux_hoist_speed,
             self.ui.dsb_aux_height,
             self.ui.lb_aux_height,
         ]
 
         # Блокировка/разблокировка полей вспомогательного подъёма по чекбоксу
-        self.ui.cb_aux_hoist.toggled.connect(self.on_aux_hoist_toggled)
-        self.on_aux_hoist_toggled(self.ui.cb_aux_hoist.isChecked())
+        self.ui.cb_has_aux_hoist.toggled.connect(self.on_aux_hoist_toggled)
+        self.on_aux_hoist_toggled(self.ui.cb_has_aux_hoist.isChecked())
 
         # Делаем кнопку pb_x60 кнопкой-переключателем (залипающей)
         self.ui.pb_x60.setCheckable(True)
@@ -88,15 +90,18 @@ class BaseCraneParametersWidget(QWidget):
         all_value_boxes = [
             self.ui.dsb_cap,
             self.ui.dsb_aux_cap,
-            self.ui.sb_crane_mode,
+            self.ui.sb_mod,
             *self.machinery_mode_boxes,
             *self.speed_boxes,
-            self.ui.dsb_crane_span,
-            self.ui.dsb_main_height,
+            self.ui.dsb_span,
+            self.ui.dsb_height,
             self.ui.dsb_aux_height,
         ]
         for box in all_value_boxes:
             box.valueChanged.connect(self.update_summary)
+            box.valueChanged.connect(self._emit_data_changed)
+        self.ui.cb_has_aux_hoist.toggled.connect(self._emit_data_changed)
+        self.ui.pb_x60.toggled.connect(self._emit_data_changed)
 
         # Обновляем сводку при добавлении/удалении файлов в списке (в т.ч. через Drag & Drop)
         files_model = self.ui.lw_crane_files.model()
@@ -109,7 +114,7 @@ class BaseCraneParametersWidget(QWidget):
 
     def update_summary(self, *args):
         """Формирует HTML-сводку параметров крана и выводит в tb_base_parameters."""
-        has_aux = self.ui.cb_aux_hoist.isChecked()
+        has_aux = self.ui.cb_has_aux_hoist.isChecked()
         speed_unit = "м/с" if self.ui.pb_x60.isChecked() else "м/мин"
 
         # Грузоподъёмность
@@ -119,23 +124,23 @@ class BaseCraneParametersWidget(QWidget):
 
         # Режимы работы
         modes_rows = [
-            f"<li>Кран в целом: <b>A{self.ui.sb_crane_mode.value()}</b></li>",
+            f"<li>Кран в целом: <b>A{self.ui.sb_mod.value()}</b></li>",
             f"<li>Главный подъём: <b>M{self.ui.sb_cap_mode.value()}</b></li>",
         ]
         if has_aux:
-            modes_rows.append(f"<li>Вспомогательный подъём: <b>M{self.ui.sb_aux_mode.value()}</b></li>")
+            modes_rows.append(f"<li>Вспомогательный подъём: <b>M{self.ui.sb_aux_mod.value()}</b></li>")
         modes_rows.extend([
-            f"<li>Передвижение моста: <b>M{self.ui.sb_bridge_mode.value()}</b></li>",
-            f"<li>Передвижение тележки: <b>M{self.ui.sb_troley_mode.value()}</b></li>",
+            f"<li>Передвижение моста: <b>M{self.ui.sb_bridge_mod.value()}</b></li>",
+            f"<li>Передвижение тележки: <b>M{self.ui.sb_trolley_mod.value()}</b></li>",
         ])
 
         # Скорости
         speeds_rows = [
-            f"<li>Главный подъём: <b>{self.ui.dsb_cap_speed.value():g} {speed_unit}</b></li>",
+            f"<li>Главный подъём: <b>{self.ui.dsb_hoist_speed.value():g} {speed_unit}</b></li>",
         ]
         if has_aux:
             speeds_rows.append(
-                f"<li>Вспомогательный подъём: <b>{self.ui.dsb_aux_speed.value():g} {speed_unit}</b></li>"
+                f"<li>Вспомогательный подъём: <b>{self.ui.dsb_aux_hoist_speed.value():g} {speed_unit}</b></li>"
             )
         speeds_rows.extend([
             f"<li>Передвижение моста: <b>{self.ui.dsb_bridge_speed.value():g} {speed_unit}</b></li>",
@@ -144,7 +149,7 @@ class BaseCraneParametersWidget(QWidget):
 
         # Высоты (диапазоны) подъёма
         heights_rows = [
-            f"<li>Главный подъём: <b>{self.ui.dsb_main_height.value():g} м</b></li>",
+            f"<li>Главный подъём: <b>{self.ui.dsb_height.value():g} м</b></li>",
         ]
         if has_aux:
             heights_rows.append(
@@ -169,7 +174,7 @@ class BaseCraneParametersWidget(QWidget):
         <h3>Базовые характеристики крана</h3>
         <p>
             <b>Грузоподъёмность:</b> {cap_str}<br>
-            <b>Пролёт крана:</b> {self.ui.dsb_crane_span.value():.3f} м
+            <b>Пролёт крана:</b> {self.ui.dsb_span.value():.3f} м
         </p>
 
         <h4>Режимы работы (ИСО 4301):</h4>
@@ -185,6 +190,32 @@ class BaseCraneParametersWidget(QWidget):
         <p>{files_html}</p>
         """
         self.ui.tb_base_parameters.setHtml(html)
+        self._emit_data_changed()
+
+    def get_data(self) -> dict:
+        """Возвращает только заполненные базовые поля Crane."""
+        values = {
+            "cap": self.ui.dsb_cap.value(),
+            "mod": self.ui.sb_mod.value(),
+            "span": self.ui.dsb_span.value(),
+            "height": self.ui.dsb_height.value(),
+            "hoist_speed": self.ui.dsb_hoist_speed.value(),
+            "bridge_speed": self.ui.dsb_bridge_speed.value(),
+            "trolley_speed": self.ui.dsb_trolley_speed.value(),
+            "bridge_mod": self.ui.sb_bridge_mod.value(),
+            "trolley_mod": self.ui.sb_trolley_mod.value(),
+        }
+        if self.ui.cb_has_aux_hoist.isChecked():
+            values.update({
+                "aux_cap": self.ui.dsb_aux_cap.value(),
+                "aux_height": self.ui.dsb_aux_height.value(),
+                "aux_hoist_speed": self.ui.dsb_aux_hoist_speed.value(),
+                "aux_mod": self.ui.sb_aux_mod.value(),
+            })
+        return {key: value if value > 0 else None for key, value in values.items()}
+
+    def _emit_data_changed(self, *_):
+        self.data_changed.emit(self.get_data())
 
     # --- Работа с фреймворком crane (PtahProcessor) ---
 
@@ -193,15 +224,15 @@ class BaseCraneParametersWidget(QWidget):
         data = {item.name: None for item in crane.crane_ptah_template_dataset}
 
         cap_val = self.ui.dsb_cap.value()
-        span_val = self.ui.dsb_crane_span.value()
-        height_val = self.ui.dsb_main_height.value()
+        span_val = self.ui.dsb_span.value()
+        height_val = self.ui.dsb_height.value()
 
         data["cap"] = cap_val if cap_val > 0 else None
-        data["mod"] = self.ui.sb_crane_mode.value()
+        data["mod"] = self.ui.sb_mod.value()
         data["span"] = span_val if span_val > 0 else None
         data["height"] = height_val if height_val > 0 else None
 
-        if self.ui.cb_aux_hoist.isChecked():
+        if self.ui.cb_has_aux_hoist.isChecked():
             aux_cap_val = self.ui.dsb_aux_cap.value()
             aux_height_val = self.ui.dsb_aux_height.value()
             data["aux_cap"] = aux_cap_val if aux_cap_val > 0 else None
@@ -227,10 +258,10 @@ class BaseCraneParametersWidget(QWidget):
     def calculate_defaults(self) -> dict | None:
         """Вычисляет полный набор значений по текущим основным параметрам."""
         input_data = self._build_base_input_data()
-        input_data["bridge_mod"] = self.ui.sb_bridge_mode.value()
-        input_data["trolley_mod"] = self.ui.sb_troley_mode.value()
-        if self.ui.cb_aux_hoist.isChecked():
-            input_data["aux_mod"] = self.ui.sb_aux_mode.value()
+        input_data["bridge_mod"] = self.ui.sb_bridge_mod.value()
+        input_data["trolley_mod"] = self.ui.sb_trolley_mod.value()
+        if self.ui.cb_has_aux_hoist.isChecked():
+            input_data["aux_mod"] = self.ui.sb_aux_mod.value()
         return self._run_crane_processor(input_data)
 
     # --- Фильтр событий для заголовков QGroupBox ---
@@ -279,17 +310,17 @@ class BaseCraneParametersWidget(QWidget):
         if not result:
             return
 
-        crane_mod = result.get("mod", self.ui.sb_crane_mode.value())
+        crane_mod = result.get("mod", self.ui.sb_mod.value())
         self.ui.sb_cap_mode.setValue(int(crane_mod))
 
         if result.get("bridge_mod") is not None:
-            self.ui.sb_bridge_mode.setValue(int(result["bridge_mod"]))
+            self.ui.sb_bridge_mod.setValue(int(result["bridge_mod"]))
 
         if result.get("trolley_mod") is not None:
-            self.ui.sb_troley_mode.setValue(int(result["trolley_mod"]))
+            self.ui.sb_trolley_mod.setValue(int(result["trolley_mod"]))
 
-        if self.ui.cb_aux_hoist.isChecked() and result.get("aux_mod") is not None:
-            self.ui.sb_aux_mode.setValue(int(result["aux_mod"]))
+        if self.ui.cb_has_aux_hoist.isChecked() and result.get("aux_mod") is not None:
+            self.ui.sb_aux_mod.setValue(int(result["aux_mod"]))
 
     def on_speeds_title_dblclicked(self):
         """Заполняет скорости механизмов по умолчанию из таблиц crane (в м/мин)."""
@@ -297,10 +328,10 @@ class BaseCraneParametersWidget(QWidget):
             self.ui.pb_x60.setChecked(False)
 
         input_data = self._build_base_input_data()
-        input_data["bridge_mod"] = self.ui.sb_bridge_mode.value()
-        input_data["trolley_mod"] = self.ui.sb_troley_mode.value()
-        if self.ui.cb_aux_hoist.isChecked():
-            input_data["aux_mod"] = self.ui.sb_aux_mode.value()
+        input_data["bridge_mod"] = self.ui.sb_bridge_mod.value()
+        input_data["trolley_mod"] = self.ui.sb_trolley_mod.value()
+        if self.ui.cb_has_aux_hoist.isChecked():
+            input_data["aux_mod"] = self.ui.sb_aux_mod.value()
 
         input_data["hoist_speed"] = None
         input_data["aux_hoist_speed"] = None
@@ -312,7 +343,7 @@ class BaseCraneParametersWidget(QWidget):
             return
 
         if result.get("hoist_speed") is not None:
-            self.ui.dsb_cap_speed.setValue(float(result["hoist_speed"]))
+            self.ui.dsb_hoist_speed.setValue(float(result["hoist_speed"]))
 
         if result.get("bridge_speed") is not None:
             self.ui.dsb_bridge_speed.setValue(float(result["bridge_speed"]))
@@ -320,17 +351,43 @@ class BaseCraneParametersWidget(QWidget):
         if result.get("trolley_speed") is not None:
             self.ui.dsb_trolley_speed.setValue(float(result["trolley_speed"]))
 
-        if self.ui.cb_aux_hoist.isChecked() and result.get("aux_hoist_speed") is not None:
-            self.ui.dsb_aux_speed.setValue(float(result["aux_hoist_speed"]))
+        if self.ui.cb_has_aux_hoist.isChecked() and result.get("aux_hoist_speed") is not None:
+            self.ui.dsb_aux_hoist_speed.setValue(float(result["aux_hoist_speed"]))
 
     def on_capacity_title_dblclicked(self):
-        print("нажат обработчик дабл клик для грузоподъемности")
+        input_data = self._build_base_input_data()
+        input_data["cap"] = None
+        if self.ui.cb_has_aux_hoist.isChecked():
+            input_data["aux_cap"] = None
+        result = self._run_crane_processor(input_data)
+        if not result:
+            return
+        for key, widget in (("cap", self.ui.dsb_cap), ("aux_cap", self.ui.dsb_aux_cap)):
+            if key == "aux_cap" and not self.ui.cb_has_aux_hoist.isChecked():
+                continue
+            if result.get(key) is not None:
+                widget.setValue(float(result[key]))
 
     def on_span_title_dblclicked(self):
-        print("нажат обработчик дабл клик для пролета")
+        input_data = self._build_base_input_data()
+        input_data["span"] = None
+        result = self._run_crane_processor(input_data)
+        if result and result.get("span") is not None:
+            self.ui.dsb_span.setValue(float(result["span"]))
 
     def on_heights_title_dblclicked(self):
-        print("нажат обработчик дабл клик для высот подъема")
+        input_data = self._build_base_input_data()
+        input_data["height"] = None
+        if self.ui.cb_has_aux_hoist.isChecked():
+            input_data["aux_height"] = None
+        result = self._run_crane_processor(input_data)
+        if not result:
+            return
+        for key, widget in (("height", self.ui.dsb_height), ("aux_height", self.ui.dsb_aux_height)):
+            if key == "aux_height" and not self.ui.cb_has_aux_hoist.isChecked():
+                continue
+            if result.get(key) is not None:
+                widget.setValue(float(result[key]))
 
     # --- Остальные обработчики формы ---
 
@@ -346,9 +403,9 @@ class BaseCraneParametersWidget(QWidget):
             widget.setEnabled(checked)
 
         if checked:
-            self.ui.sb_aux_mode.blockSignals(True)
-            self.ui.sb_aux_mode.setValue(self.ui.sb_crane_mode.value())
-            self.ui.sb_aux_mode.blockSignals(False)
+            self.ui.sb_aux_mod.blockSignals(True)
+            self.ui.sb_aux_mod.setValue(self.ui.sb_mod.value())
+            self.ui.sb_aux_mod.blockSignals(False)
 
         self.update_summary()
 

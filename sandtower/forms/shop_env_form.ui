@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <ui version="4.0">
- <class>Shop_env</class>
- <widget class="QWidget" name="Shop_env">
+ <class>ShopEnvForm</class>
+ <widget class="QWidget" name="ShopEnvForm">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -75,21 +75,21 @@
      </property>
      <layout class="QGridLayout" name="gridLayout">
       <item row="0" column="1">
-       <widget class="QLabel" name="lb_rail_way_length">
+       <widget class="QLabel" name="lb_crane_way_length">
         <property name="text">
          <string>, м</string>
         </property>
        </widget>
       </item>
       <item row="3" column="0">
-       <widget class="QDoubleSpinBox" name="dsb_crane_span">
+       <widget class="QDoubleSpinBox" name="dsb_span">
         <property name="decimals">
          <number>3</number>
         </property>
        </widget>
       </item>
       <item row="1" column="1">
-       <widget class="QComboBox" name="vb_rail_size">
+       <widget class="QComboBox" name="cb_crane_way_rail_size">
         <item>
          <property name="text">
           <string>70</string>
@@ -98,14 +98,14 @@
        </widget>
       </item>
       <item row="0" column="0">
-       <widget class="QSpinBox" name="sb_rail_way">
+       <widget class="QSpinBox" name="sb_crane_way_length">
         <property name="maximum">
          <number>1000</number>
         </property>
        </widget>
       </item>
       <item row="1" column="0">
-       <widget class="QComboBox" name="cb_rail_type">
+       <widget class="QComboBox" name="cb_crane_way_rail">
         <item>
          <property name="text">
           <string>КР</string>
@@ -124,7 +124,7 @@
        </widget>
       </item>
       <item row="2" column="0">
-       <widget class="QLabel" name="lb_crane_span">
+       <widget class="QLabel" name="lb_span">
         <property name="text">
          <string>Пролет, м:</string>
         </property>
@@ -134,7 +134,7 @@
     </widget>
    </item>
    <item row="0" column="0">
-    <widget class="QGroupBox" name="gb_clima">
+    <widget class="QGroupBox" name="gb_climate">
      <property name="title">
       <string>Климатич. исполн. ГОСТ 15150:</string>
      </property>
@@ -244,7 +244,7 @@
       <item row="1" column="0" colspan="2">
        <layout class="QHBoxLayout" name="horizontalLayout_2">
         <item>
-         <widget class="QSlider" name="sl_min_temp">
+         <widget class="QSlider" name="sl_temp_min">
           <property name="minimum">
            <number>-80</number>
           </property>
@@ -266,7 +266,7 @@
          </widget>
         </item>
         <item>
-         <widget class="QSlider" name="sl_max_temp">
+         <widget class="QSlider" name="sl_temp_max">
           <property name="minimum">
            <number>20</number>
           </property>
@@ -293,10 +293,10 @@
     </widget>
    </item>
    <item row="1" column="0" colspan="3">
-    <widget class="QTextBrowser" name="tb_shop_data"/>
+    <widget class="QTextBrowser" name="tb_shop_data" />
    </item>
   </layout>
  </widget>
- <resources/>
- <connections/>
+ <resources />
+ <connections />
 </ui>

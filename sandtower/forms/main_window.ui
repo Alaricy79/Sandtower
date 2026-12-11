@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <ui version="4.0">
  <class>MainWindow</class>
  <widget class="QMainWindow" name="MainWindow">
@@ -20,31 +20,7 @@
       <property name="currentIndex">
        <number>0</number>
       </property>
-      <widget class="QWidget" name="tab_crane_parameters">
-       <attribute name="title">
-        <string>Параметры крана</string>
-       </attribute>
-       <layout class="QVBoxLayout" name="verticalLayout_crane_parameters"/>
-      </widget>
-      <widget class="QWidget" name="tab_shop_environment">
-       <attribute name="title">
-        <string>Условия эксплуатации</string>
-       </attribute>
-       <layout class="QVBoxLayout" name="verticalLayout_shop_environment"/>
-      </widget>
-      <widget class="QWidget" name="tab_additional_parameters">
-       <attribute name="title">
-        <string>Дополнительные параметры</string>
-       </attribute>
-       <layout class="QVBoxLayout" name="verticalLayout_additional_parameters"/>
-      </widget>
-      <widget class="QWidget" name="tab_bridge_parameters">
-       <attribute name="title">
-        <string>Параметры моста</string>
-       </attribute>
-       <layout class="QVBoxLayout" name="verticalLayout_bridge_parameters"/>
-      </widget>
-     </widget>
+      <widget class="QWidget" name="tab_shop_environment"><attribute name="title"><string>Условия эксплуатации</string></attribute><layout class="QVBoxLayout" name="verticalLayout_shop_environment" /></widget><widget class="QWidget" name="tab_crane_parameters"><attribute name="title"><string>Основные параметры крана</string></attribute><layout class="QVBoxLayout" name="verticalLayout_crane_parameters" /></widget><widget class="QWidget" name="tab_additional_parameters"><attribute name="title"><string>Параметры компонентов крана</string></attribute><layout class="QVBoxLayout" name="verticalLayout_additional_parameters" /></widget><widget class="QWidget" name="tab_crane_standards"><attribute name="title"><string>Стандарты компонентов крана</string></attribute><layout class="QVBoxLayout" name="verticalLayout_crane_standards" /></widget></widget>
     </item>
    </layout>
   </widget>
@@ -58,8 +34,8 @@
     </rect>
    </property>
   </widget>
-  <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QStatusBar" name="statusbar" />
  </widget>
- <resources/>
- <connections/>
+ <resources />
+ <connections />
 </ui>
