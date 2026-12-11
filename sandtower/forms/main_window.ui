@@ -68,13 +68,6 @@
         </property>
        </widget>
       </item>
-      <item>
-       <widget class="QPushButton" name="pb_save_inputs">
-        <property name="text">
-         <string>Сохранить</string>
-        </property>
-       </widget>
-      </item>
      </layout>
     </item>
     <item row="2" column="0">
@@ -86,9 +79,9 @@
         </property>
         <layout class="QGridLayout" name="gridLayout_2">
          <item row="3" column="0" colspan="2">
-          <widget class="QLabel" name="lb_this_crane_name">
-           <property name="text">
-            <string>Название данного крана</string>
+          <widget class="QLineEdit" name="le_this_crane_name">
+           <property name="placeholderText">
+            <string>Название крана</string>
            </property>
           </widget>
          </item>
@@ -96,6 +89,27 @@
           <widget class="QPushButton" name="pb_save_to_database">
            <property name="text">
             <string>Сохранить в базу</string>
+           </property>
+          </widget>
+         </item>
+         <item row="5" column="0" colspan="2">
+          <widget class="QPushButton" name="pb_create_new_crane">
+           <property name="text">
+            <string>Создать новый кран</string>
+           </property>
+          </widget>
+         </item>
+         <item row="6" column="0" colspan="2">
+          <widget class="QPushButton" name="pb_save_as_new_crane">
+           <property name="text">
+            <string>Сохранить как новый кран</string>
+           </property>
+          </widget>
+         </item>
+         <item row="7" column="0" colspan="2">
+          <widget class="QPushButton" name="pb_open_database">
+           <property name="text">
+            <string>Открыть базу кранов</string>
            </property>
           </widget>
          </item>
@@ -108,7 +122,7 @@
          <item row="2" column="0" colspan="2">
           <widget class="QLabel" name="lb_this_crane_id">
            <property name="text">
-            <string>ID Данного крана</string>
+            <string>ID крана: ещё не сохранён</string>
            </property>
           </widget>
          </item>
@@ -126,7 +140,7 @@
            </property>
           </widget>
          </item>
-         <item row="5" column="0">
+         <item row="8" column="0">
           <spacer name="verticalSpacer">
            <property name="orientation">
             <enum>Qt::Vertical</enum>

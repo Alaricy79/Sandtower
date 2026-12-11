@@ -169,6 +169,22 @@ class AdditionalParametersWidget(QWidget):
             else:
                 widget.setValue(value)
 
+    def apply_data(self, data: dict):
+        """Восстанавливает все дополнительные параметры из записи базы."""
+        if "is_aux_trolley" in data and data["is_aux_trolley"] is not None:
+            self.ui.cb_is_aux_trolley.setChecked(bool(data["is_aux_trolley"]))
+        for key, widget in self.field_widgets.items():
+            value = data.get(key)
+            if isinstance(widget, QCheckBox):
+                widget.setChecked(bool(value))
+            elif isinstance(widget, QComboBox):
+                index = widget.findData(value)
+                if index < 0 and value is not None:
+                    index = widget.findText(str(value))
+                widget.setCurrentIndex(index if index >= 0 else 0)
+            else:
+                widget.setValue(0 if value is None else value)
+
     def _emit_data_changed(self, *_):
         self.data_changed.emit(self.get_data())
 

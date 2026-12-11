@@ -151,6 +151,38 @@ class ShopEnvWidget(QWidget):
                 self.ui.cb_crane_way_rail.setCurrentIndex(index)
         self._on_any_value_changed()
 
+    def apply_data(self, data: dict, form_state: dict | None = None):
+        """Восстанавливает данные страницы условий цеха."""
+        form_state = form_state or {}
+        climate = data.get("climate")
+        if climate:
+            matches = [
+                (len(option), index, int(str(climate)[len(option):]))
+                for index, option in enumerate(self.config.get("climate_types", []))
+                if str(climate).startswith(option)
+                and str(climate)[len(option):].isdigit()
+            ]
+            if matches:
+                _, index, suffix = max(matches)
+                self.ui.cb_climate.setCurrentIndex(index)
+                self.ui.sb_climate.setValue(suffix)
+        for key, slider in (("temp_min", self.ui.sl_temp_min), ("temp_max", self.ui.sl_temp_max)):
+            if data.get(key) is not None:
+                slider.setValue(int(data[key]))
+        if data.get("crane_way_length") is not None:
+            self.ui.sb_crane_way_length.setValue(int(data["crane_way_length"]))
+        rail_index = self.ui.cb_crane_way_rail.findData(data.get("crane_way_rail"))
+        if rail_index >= 0:
+            self.ui.cb_crane_way_rail.setCurrentIndex(rail_index)
+        for widget, value in (
+            (self.ui.cb_current, form_state.get("current")),
+            (self.ui.cb_crane_feeding, form_state.get("feeding")),
+        ):
+            index = widget.findText(value) if value else -1
+            if index >= 0:
+                widget.setCurrentIndex(index)
+        self._on_any_value_changed()
+
     def _on_any_value_changed(self, *_):
         data = self.get_data()
         self.update_report(data)

@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'main_window.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.1
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -15,9 +15,11 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QHBoxLayout, QMainWindow, QMenuBar,
-    QPushButton, QSizePolicy, QSpacerItem, QStatusBar,
-    QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QGroupBox,
+    QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+    QMenuBar, QPushButton, QSizePolicy, QSpacerItem,
+    QStatusBar, QTabWidget, QTextBrowser, QVBoxLayout,
+    QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -26,8 +28,8 @@ class Ui_MainWindow(object):
         MainWindow.resize(1100, 900)
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
-        self.verticalLayout_main = QVBoxLayout(self.centralwidget)
-        self.verticalLayout_main.setObjectName(u"verticalLayout_main")
+        self.gridLayout = QGridLayout(self.centralwidget)
+        self.gridLayout.setObjectName(u"gridLayout")
         self.tabWidget = QTabWidget(self.centralwidget)
         self.tabWidget.setObjectName(u"tabWidget")
         self.tab_shop_environment = QWidget()
@@ -51,7 +53,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_crane_standards.setObjectName(u"verticalLayout_crane_standards")
         self.tabWidget.addTab(self.tab_crane_standards, "")
 
-        self.verticalLayout_main.addWidget(self.tabWidget)
+        self.gridLayout.addWidget(self.tabWidget, 0, 0, 1, 1)
 
         self.horizontalLayout_input_actions = QHBoxLayout()
         self.horizontalLayout_input_actions.setObjectName(u"horizontalLayout_input_actions")
@@ -64,24 +66,87 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_input_actions.addWidget(self.pb_fill_defaults)
 
-        self.pb_save_inputs = QPushButton(self.centralwidget)
-        self.pb_save_inputs.setObjectName(u"pb_save_inputs")
 
-        self.horizontalLayout_input_actions.addWidget(self.pb_save_inputs)
+        self.gridLayout.addLayout(self.horizontalLayout_input_actions, 1, 0, 1, 1)
+
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.gb_database_connections = QGroupBox(self.centralwidget)
+        self.gb_database_connections.setObjectName(u"gb_database_connections")
+        self.gridLayout_2 = QGridLayout(self.gb_database_connections)
+        self.gridLayout_2.setObjectName(u"gridLayout_2")
+        self.le_this_crane_name = QLineEdit(self.gb_database_connections)
+        self.le_this_crane_name.setObjectName(u"le_this_crane_name")
+
+        self.gridLayout_2.addWidget(self.le_this_crane_name, 3, 0, 1, 2)
+
+        self.pb_save_to_database = QPushButton(self.gb_database_connections)
+        self.pb_save_to_database.setObjectName(u"pb_save_to_database")
+
+        self.gridLayout_2.addWidget(self.pb_save_to_database, 4, 0, 1, 2)
+
+        self.pb_create_new_crane = QPushButton(self.gb_database_connections)
+        self.pb_create_new_crane.setObjectName(u"pb_create_new_crane")
+
+        self.gridLayout_2.addWidget(self.pb_create_new_crane, 5, 0, 1, 2)
+
+        self.pb_save_as_new_crane = QPushButton(self.gb_database_connections)
+        self.pb_save_as_new_crane.setObjectName(u"pb_save_as_new_crane")
+
+        self.gridLayout_2.addWidget(self.pb_save_as_new_crane, 6, 0, 1, 2)
+
+        self.pb_open_database = QPushButton(self.gb_database_connections)
+        self.pb_open_database.setObjectName(u"pb_open_database")
+
+        self.gridLayout_2.addWidget(self.pb_open_database, 7, 0, 1, 2)
+
+        self.cb_customers_names = QComboBox(self.gb_database_connections)
+        self.cb_customers_names.setObjectName(u"cb_customers_names")
+
+        self.gridLayout_2.addWidget(self.cb_customers_names, 0, 1, 1, 1)
+
+        self.cb_tender_id = QComboBox(self.gb_database_connections)
+        self.cb_tender_id.setObjectName(u"cb_tender_id")
+
+        self.gridLayout_2.addWidget(self.cb_tender_id, 1, 1, 1, 1)
+
+        self.lb_this_crane_id = QLabel(self.gb_database_connections)
+        self.lb_this_crane_id.setObjectName(u"lb_this_crane_id")
+
+        self.gridLayout_2.addWidget(self.lb_this_crane_id, 2, 0, 1, 2)
+
+        self.lb_customer = QLabel(self.gb_database_connections)
+        self.lb_customer.setObjectName(u"lb_customer")
+
+        self.gridLayout_2.addWidget(self.lb_customer, 0, 0, 1, 1)
+
+        self.lb_tender = QLabel(self.gb_database_connections)
+        self.lb_tender.setObjectName(u"lb_tender")
+
+        self.gridLayout_2.addWidget(self.lb_tender, 1, 0, 1, 1)
+
+        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.gridLayout_2.addItem(self.verticalSpacer, 8, 0, 1, 1)
 
 
-        self.verticalLayout_main.addLayout(self.horizontalLayout_input_actions)
+        self.horizontalLayout.addWidget(self.gb_database_connections)
 
         self.tb_input_summary = QTextBrowser(self.centralwidget)
         self.tb_input_summary.setObjectName(u"tb_input_summary")
         self.tb_input_summary.setMinimumSize(QSize(0, 180))
 
-        self.verticalLayout_main.addWidget(self.tb_input_summary)
+        self.horizontalLayout.addWidget(self.tb_input_summary)
+
+        self.horizontalLayout.setStretch(0, 1)
+        self.horizontalLayout.setStretch(1, 1)
+
+        self.gridLayout.addLayout(self.horizontalLayout, 2, 0, 1, 1)
 
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
-        self.menubar.setGeometry(QRect(0, 0, 1100, 22))
+        self.menubar.setGeometry(QRect(0, 0, 1100, 21))
         MainWindow.setMenuBar(self.menubar)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
@@ -102,6 +167,14 @@ class Ui_MainWindow(object):
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_additional_parameters), QCoreApplication.translate("MainWindow", u"\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u043e\u0432 \u043a\u0440\u0430\u043d\u0430", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_crane_standards), QCoreApplication.translate("MainWindow", u"\u0421\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u044b \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u043e\u0432 \u043a\u0440\u0430\u043d\u0430", None))
         self.pb_fill_defaults.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u0432\u0441\u0435 \u0443\u043c\u043e\u043b\u0447\u0430\u043d\u0438\u044f", None))
-        self.pb_save_inputs.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c", None))
+        self.gb_database_connections.setTitle(QCoreApplication.translate("MainWindow", u"\u0414\u0430\u043d\u043d\u044b\u0435", None))
+        self.le_this_crane_name.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u043a\u0440\u0430\u043d\u0430", None))
+        self.pb_save_to_database.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0432 \u0431\u0430\u0437\u0443", None))
+        self.pb_create_new_crane.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u043d\u043e\u0432\u044b\u0439 \u043a\u0440\u0430\u043d", None))
+        self.pb_save_as_new_crane.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u043a\u0430\u043a \u043d\u043e\u0432\u044b\u0439 \u043a\u0440\u0430\u043d", None))
+        self.pb_open_database.setText(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0431\u0430\u0437\u0443 \u043a\u0440\u0430\u043d\u043e\u0432", None))
+        self.lb_this_crane_id.setText(QCoreApplication.translate("MainWindow", u"ID \u043a\u0440\u0430\u043d\u0430: \u0435\u0449\u0451 \u043d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d", None))
+        self.lb_customer.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u043a\u0430\u0437\u0447\u0438\u043a", None))
+        self.lb_tender.setText(QCoreApplication.translate("MainWindow", u"\u0422\u0435\u043d\u0434\u0435\u0440", None))
     # retranslateUi
 

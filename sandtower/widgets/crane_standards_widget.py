@@ -75,6 +75,14 @@ class CraneStandardsWidget(QWidget):
                 if index >= 0:
                     self.combos[field].setCurrentIndex(index)
 
+    def apply_data(self, data: dict):
+        """Восстанавливает выбранные стандарты по их сохранённым именам."""
+        for field, combo in self.combos.items():
+            value = data.get(field)
+            name = value.get("name") if isinstance(value, dict) else value
+            index = combo.findData(name) if name else 0
+            combo.setCurrentIndex(index if index >= 0 else 0)
+
     def _changed(self, *_):
         self.data_changed.emit(self.get_data())
         rows = []

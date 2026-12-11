@@ -62,6 +62,13 @@ class CraneFilesListWidget(QListWidget):
                 if file_path.is_file():
                     self._add_item_to_ui(file_path.name, str(file_path))
 
+    def set_files(self, file_paths: list[str | Path]):
+        """Показывает конкретный набор файлов, связанный с выбранным краном."""
+        self.clear()
+        for raw_path in file_paths:
+            path = Path(raw_path)
+            self._add_item_to_ui(path.name, str(path))
+
     def add_files(self, file_paths: list[str | Path]):
         """Копирует переданные файлы в папку хранения и добавляет их в список."""
         self.storage_dir.mkdir(parents=True, exist_ok=True)

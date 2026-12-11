@@ -5,10 +5,12 @@ import json
 from html import escape
 from pathlib import Path
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGroupBox, QMainWindow, QMessageBox
 from crane import crane
 
 from .forms.ui_main_window import Ui_MainWindow
+from .database import DatabaseManager, DatabaseWindow
 from .widgets.additional_parameters_widget import AdditionalParametersWidget
 from .widgets.base_crane_parameters_widget import BaseCraneParametersWidget
 from .widgets.crane_standards_widget import CraneStandardsWidget
@@ -20,6 +22,8 @@ class MainWindow(QMainWindow):
         super().__init__(parent)
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
+        self.database = DatabaseManager()
+        self.current_crane_id = None
         self.shop_environment = ShopEnvWidget(self.ui.tab_shop_environment)
         self.crane_parameters = BaseCraneParametersWidget(self.ui.tab_crane_parameters)
         self.additional_parameters = AdditionalParametersWidget(self.ui.tab_additional_parameters)
@@ -69,7 +73,12 @@ class MainWindow(QMainWindow):
         self.input_data = {}
         self._inputs_changed()
         self.ui.pb_fill_defaults.clicked.connect(self.fill_all_defaults)
-        self.ui.pb_save_inputs.clicked.connect(self.save_and_validate_inputs)
+        self.ui.pb_save_to_database.clicked.connect(self.save_crane_to_database)
+        self.ui.pb_create_new_crane.clicked.connect(self.create_new_crane)
+        self.ui.pb_save_as_new_crane.clicked.connect(
+            lambda: self.save_crane_to_database(as_new=True)
+        )
+        self.ui.pb_open_database.clicked.connect(self.open_database_window)
 
     def _sync_span(self, source, target):
         """Синхронизирует поля пролёта без встречного вызова valueChanged."""
@@ -89,8 +98,19 @@ class MainWindow(QMainWindow):
         """Объединяет данные всех четырёх страниц по ключам input_description."""
         data = {item.name: None for item in crane.crane_ptah_template_dataset}
         for widget in (self.shop_environment, self.crane_parameters, self.additional_parameters, self.crane_standards):
-            data.update({key: value for key, value in widget.get_data().items() if key in data})
+            data.update(widget.get_data())
         return data
+
+    def _process_crane_data(self, input_data: dict):
+        """Обрабатывает только поля выбранной конфигурации крана."""
+        dataset = crane.crane_ptah_template_dataset
+        if not self.crane_parameters.ui.cb_has_aux_hoist.isChecked():
+            dataset = {item for item in dataset if "aux" not in item.name}
+        fields = {item.name for item in dataset}
+        processor = crane.PP(dataset)
+        processor.fit({key: value for key, value in input_data.items() if key in fields})
+        processor.process()
+        return processor
 
     def _inputs_changed(self, *_):
         self.input_data = self.collect_input_data()
@@ -114,9 +134,7 @@ class MainWindow(QMainWindow):
             input_data["aux_height"] = None
 
         try:
-            processor = crane.PP(crane.crane_ptah_template_dataset)
-            processor.fit(input_data)
-            processor.process()
+            processor = self._process_crane_data(input_data)
         except Exception as error:
             QMessageBox.warning(
                 self,
@@ -144,13 +162,12 @@ class MainWindow(QMainWindow):
         if result:
             self.crane_standards.apply_defaults(result, group)
 
-    def save_and_validate_inputs(self):
-        """Валидирует набор Crane и выводит описание плюс JSON при успехе."""
+    def save_and_validate_inputs(self) -> bool:
+        """Формирует имя, проверяет параметры и обновляет сводку."""
+        self.ui.le_this_crane_name.setText(self._generate_crane_name())
         input_data = self.collect_input_data()
         try:
-            processor = crane.PP(crane.crane_ptah_template_dataset)
-            processor.fit(input_data)
-            processor.process()
+            processor = self._process_crane_data(input_data)
         except Exception as error:
             self.validated_data = None
             self.ui.tb_input_summary.clear()
@@ -159,7 +176,7 @@ class MainWindow(QMainWindow):
                 "Ошибка проверки исходных данных",
                 f"Crane не принял введённые параметры:\n{error}",
             )
-            return
+            return False
 
         # Сохраняем полный набор полей, включая None, и используем
         # вычисленные Crane значения там, где обработчик подставил умолчания.
@@ -170,6 +187,129 @@ class MainWindow(QMainWindow):
         self.input_data = dict(self.validated_data)
         self.ui.tb_input_summary.setHtml(self._build_summary_html(self.validated_data))
         self.ui.statusbar.showMessage("Проверка Crane пройдена; сводка и JSON обновлены.")
+        return True
+
+    def _generate_crane_name(self) -> str:
+        """Собирает короткое имя крана из основных полей формы."""
+        ui = self.crane_parameters.ui
+        capacity = f"{ui.dsb_cap.value():g}"
+        if ui.cb_has_aux_hoist.isChecked():
+            capacity += f" / {ui.dsb_aux_cap.value():g}"
+        span = f"{ui.dsb_span.value():g}"
+        mode = ui.sb_mod.value()
+        return (
+            f"Кран мостовой двухбалочный, г/п {capacity} т, "
+            f"пролёт {span} м, режим A{mode}"
+        )
+
+    def save_crane_to_database(self, as_new: bool = False):
+        """Проверяет и сохраняет запись; при as_new всегда выдаёт новый ID."""
+        if not self.save_and_validate_inputs():
+            return
+        name = self.ui.le_this_crane_name.text().strip()
+        if not name:
+            QMessageBox.warning(self, "Не указано название", "Введите название крана перед сохранением.")
+            self.ui.le_this_crane_name.setFocus()
+            return
+
+        form_data = self.collect_input_data()
+        form_data["_form_state"] = {
+            "current": self.shop_environment.ui.cb_current.currentText(),
+            "feeding": self.shop_environment.ui.cb_crane_feeding.currentText(),
+            "has_aux_hoist": self.crane_parameters.ui.cb_has_aux_hoist.isChecked(),
+            "speed_unit": "м/с" if self.crane_parameters.ui.pb_x60.isChecked() else "м/мин",
+        }
+        files_widget = self.crane_parameters.ui.lw_crane_files
+        file_paths = [
+            str(files_widget.item(index).data(Qt.ItemDataRole.UserRole))
+            for index in range(files_widget.count())
+            if files_widget.item(index).data(Qt.ItemDataRole.UserRole)
+        ]
+
+        try:
+            self.current_crane_id = self.database.save_crane(
+                name=name,
+                form_data=form_data,
+                file_paths=file_paths,
+                crane_id=None if as_new else self.current_crane_id,
+            )
+        except Exception as error:
+            QMessageBox.critical(self, "Ошибка базы данных", f"Не удалось сохранить кран:\n{error}")
+            return
+
+        self.ui.lb_this_crane_id.setText(f"ID крана: {self.current_crane_id}")
+        self.ui.statusbar.showMessage(f"Кран «{name}» сохранён в базе данных.")
+
+    def create_new_crane(self):
+        """Очищает форму для новой конфигурации, не меняя сохранённые записи."""
+        base = self.crane_parameters.ui
+        base.cb_has_aux_hoist.setChecked(False)
+        base.pb_x60.setChecked(False)
+        for widget in (
+            base.dsb_cap, base.dsb_aux_cap, base.dsb_span, base.dsb_height,
+            base.dsb_aux_height, base.dsb_hoist_speed, base.dsb_aux_hoist_speed,
+            base.dsb_bridge_speed, base.dsb_trolley_speed,
+        ):
+            widget.setValue(0)
+        for widget in (base.sb_mod, base.sb_cap_mode, base.sb_aux_mod, base.sb_bridge_mod, base.sb_trolley_mod):
+            widget.setValue(1)
+        base.lw_crane_files.clear()
+
+        shop = self.shop_environment.ui
+        shop.cb_climate.setCurrentIndex(0)
+        shop.sb_climate.setValue(shop.sb_climate.minimum())
+        shop.sl_temp_min.setValue(0)
+        shop.sl_temp_max.setValue(0)
+        shop.sb_crane_way_length.setValue(0)
+        shop.cb_crane_way_rail.setCurrentIndex(0)
+        shop.dsb_span.setValue(0)
+        shop.cb_current.setCurrentIndex(0)
+        shop.cb_crane_feeding.setCurrentIndex(0)
+
+        self.additional_parameters.apply_data({})
+        self.crane_standards.apply_data({})
+        self.current_crane_id = None
+        self.validated_data = None
+        self.ui.le_this_crane_name.clear()
+        self.ui.lb_this_crane_id.setText("ID крана: ещё не сохранён")
+        self.input_data = self.collect_input_data()
+        self.ui.tb_input_summary.clear()
+        self.ui.statusbar.showMessage("Форма очищена. Заполните данные нового крана.")
+
+    def open_database_window(self):
+        window = DatabaseWindow(self.database, self)
+        window.crane_selected.connect(self.load_crane_from_database)
+        window.exec()
+
+    def load_crane_from_database(self, crane_id: int):
+        """Загружает выбранную запись обратно во все страницы формы."""
+        try:
+            record = self.database.get_crane(crane_id)
+        except Exception as error:
+            QMessageBox.critical(self, "Ошибка базы данных", f"Не удалось загрузить кран:\n{error}")
+            return
+        if record is None:
+            QMessageBox.warning(self, "Кран не найден", f"Запись с ID {crane_id} не найдена.")
+            return
+
+        data = record["data"]
+        state = data.get("_form_state", {})
+        self.validated_data = None
+        self.shop_environment.apply_data(data, state)
+        self.crane_parameters.apply_data(data, state)
+        self.additional_parameters.apply_data(data)
+        self.crane_standards.apply_data(data)
+        self.crane_parameters.ui.lw_crane_files.set_files(data.get("_file_paths", []))
+
+        self.current_crane_id = record["id"]
+        self.ui.le_this_crane_name.setText(record["name"])
+        self.ui.lb_this_crane_id.setText(f"ID крана: {self.current_crane_id}")
+        self.input_data = self.collect_input_data()
+        self.ui.tb_input_summary.setHtml(self._build_summary_html(self.input_data))
+        self.ui.statusbar.showMessage(f"Загружен кран «{record['name']}» (ID {self.current_crane_id}).")
+        self.show()
+        self.raise_()
+        self.activateWindow()
 
     @staticmethod
     def _load_input_descriptions() -> dict:

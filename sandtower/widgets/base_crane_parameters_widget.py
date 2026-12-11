@@ -197,6 +197,7 @@ class BaseCraneParametersWidget(QWidget):
         values = {
             "cap": self.ui.dsb_cap.value(),
             "mod": self.ui.sb_mod.value(),
+            "cap_mode": self.ui.sb_cap_mode.value(),
             "span": self.ui.dsb_span.value(),
             "height": self.ui.dsb_height.value(),
             "hoist_speed": self._speed_for_crane(self.ui.dsb_hoist_speed),
@@ -213,6 +214,38 @@ class BaseCraneParametersWidget(QWidget):
                 "aux_mod": self.ui.sb_aux_mod.value(),
             })
         return {key: value if value > 0 else None for key, value in values.items()}
+
+    def apply_data(self, data: dict, form_state: dict | None = None):
+        """Восстанавливает значения базовых параметров из записи базы."""
+        form_state = form_state or {}
+        self.ui.cb_has_aux_hoist.setChecked(bool(form_state.get("has_aux_hoist")))
+        meters_per_second = form_state.get("speed_unit") == "м/с"
+        self.ui.pb_x60.setChecked(meters_per_second)
+
+        mapping = {
+            "cap": self.ui.dsb_cap,
+            "aux_cap": self.ui.dsb_aux_cap,
+            "mod": self.ui.sb_mod,
+            "cap_mode": self.ui.sb_cap_mode,
+            "bridge_mod": self.ui.sb_bridge_mod,
+            "trolley_mod": self.ui.sb_trolley_mod,
+            "aux_mod": self.ui.sb_aux_mod,
+            "span": self.ui.dsb_span,
+            "height": self.ui.dsb_height,
+            "aux_height": self.ui.dsb_aux_height,
+            "hoist_speed": self.ui.dsb_hoist_speed,
+            "aux_hoist_speed": self.ui.dsb_aux_hoist_speed,
+            "bridge_speed": self.ui.dsb_bridge_speed,
+            "trolley_speed": self.ui.dsb_trolley_speed,
+        }
+        for key, widget in mapping.items():
+            value = data.get(key)
+            if value is None:
+                value = 0
+            elif key.endswith("speed") and meters_per_second:
+                value = float(value) / 60
+            widget.setValue(value)
+        self.update_summary()
 
     def _emit_data_changed(self, *_):
         self.data_changed.emit(self.get_data())
