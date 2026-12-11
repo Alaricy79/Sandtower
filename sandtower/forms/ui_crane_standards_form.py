@@ -23,6 +23,7 @@ class Ui_CraneStandardsForm(object):
     def setupUi(self, CraneStandardsForm):
         if not CraneStandardsForm.objectName():
             CraneStandardsForm.setObjectName(u"CraneStandardsForm")
+        CraneStandardsForm.resize(311, 713)
         self.verticalLayout_main = QVBoxLayout(CraneStandardsForm)
         self.verticalLayout_main.setObjectName(u"verticalLayout_main")
         self.gb_bridge_standards = QGroupBox(CraneStandardsForm)
@@ -49,6 +50,8 @@ class Ui_CraneStandardsForm(object):
 
         self.grid_gb_bridge_standards.addWidget(self.cb_std_bridge_mot, 1, 1, 1, 1)
 
+        self.grid_gb_bridge_standards.setColumnStretch(0, 2)
+        self.grid_gb_bridge_standards.setColumnStretch(1, 1)
 
         self.verticalLayout_main.addWidget(self.gb_bridge_standards)
 
@@ -106,6 +109,8 @@ class Ui_CraneStandardsForm(object):
 
         self.grid_gb_main_hoist_standards.addWidget(self.cb_std_hoist_brake, 4, 1, 1, 1)
 
+        self.grid_gb_main_hoist_standards.setColumnStretch(0, 2)
+        self.grid_gb_main_hoist_standards.setColumnStretch(1, 1)
 
         self.verticalLayout_main.addWidget(self.gb_main_hoist_standards)
 
@@ -163,6 +168,8 @@ class Ui_CraneStandardsForm(object):
 
         self.grid_gb_aux_hoist_standards.addWidget(self.cb_aux_std_hoist_brake, 4, 1, 1, 1)
 
+        self.grid_gb_aux_hoist_standards.setColumnStretch(0, 2)
+        self.grid_gb_aux_hoist_standards.setColumnStretch(1, 1)
 
         self.verticalLayout_main.addWidget(self.gb_aux_hoist_standards)
 
@@ -171,6 +178,10 @@ class Ui_CraneStandardsForm(object):
 
         self.verticalLayout_main.addWidget(self.tb_crane_standards)
 
+        self.verticalLayout_main.setStretch(0, 1)
+        self.verticalLayout_main.setStretch(1, 1)
+        self.verticalLayout_main.setStretch(2, 1)
+        self.verticalLayout_main.setStretch(3, 3)
 
         self.retranslateUi(CraneStandardsForm)
 

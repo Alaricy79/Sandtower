@@ -84,44 +84,18 @@
       <item row="3" column="0">
        <widget class="QDoubleSpinBox" name="dsb_span">
         <property name="decimals">
-         <number>3</number>
-        </property>
-       </widget>
-      </item>
-      <item row="1" column="1">
-       <widget class="QComboBox" name="cb_crane_way_rail_size">
-        <item>
-         <property name="text">
-          <string>70</string>
-         </property>
-        </item>
-       </widget>
+         <number>3</number></property>
+       <property name="minimum"><double>0</double></property><property name="maximum"><double>70</double></property><property name="specialValueText"><string>— не задано —</string></property><property name="toolTip"><string>Crane: от 4.5 до 70 м; 0 означает «не задано».</string></property></widget>
       </item>
       <item row="0" column="0">
        <widget class="QSpinBox" name="sb_crane_way_length">
         <property name="maximum">
-         <number>1000</number>
-        </property>
-       </widget>
+         <number>2147483647</number></property>
+       <property name="minimum"><number>0</number></property><property name="toolTip"><string>Crane проверяет целочисленное значение длины кранового пути.</string></property></widget>
       </item>
-      <item row="1" column="0">
+      <item row="1" column="0" colspan="2">
        <widget class="QComboBox" name="cb_crane_way_rail">
-        <item>
-         <property name="text">
-          <string>КР</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>Р-</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>A</string>
-         </property>
-        </item>
-       </widget>
+        <item><property name="text"><string>30x50</string></property></item><item><property name="text"><string>50x50</string></property></item><item><property name="text"><string>А100</string></property></item><item><property name="text"><string>А120</string></property></item><item><property name="text"><string>А150</string></property></item><item><property name="text"><string>А45</string></property></item><item><property name="text"><string>А55</string></property></item><item><property name="text"><string>А65</string></property></item><item><property name="text"><string>А75</string></property></item><item><property name="text"><string>КР100</string></property></item><item><property name="text"><string>КР120</string></property></item><item><property name="text"><string>КР140</string></property></item><item><property name="text"><string>КР70</string></property></item><item><property name="text"><string>КР80</string></property></item><item><property name="text"><string>Р-24</string></property></item><item><property name="text"><string>Р-38</string></property></item><item><property name="text"><string>Р-43</string></property></item><item><property name="text"><string>Р-50</string></property></item><item><property name="text"><string>Р-65</string></property></item><item><property name="text"><string>Р-75</string></property></item></widget>
       </item>
       <item row="2" column="0">
        <widget class="QLabel" name="lb_span">
@@ -222,15 +196,13 @@
            </size>
           </property>
           <property name="minimum">
-           <number>1</number>
-          </property>
+           <number>1</number></property>
           <property name="maximum">
-           <number>5</number>
-          </property>
+           <number>9</number></property>
           <property name="value">
            <number>3</number>
           </property>
-         </widget>
+         <property name="toolTip"><string>Crane: последняя цифра климатического исполнения преобразуется в целое число.</string></property></widget>
         </item>
        </layout>
       </item>
@@ -246,11 +218,9 @@
         <item>
          <widget class="QSlider" name="sl_temp_min">
           <property name="minimum">
-           <number>-80</number>
-          </property>
+           <number>-60</number></property>
           <property name="maximum">
-           <number>5</number>
-          </property>
+           <number>5</number></property>
           <property name="value">
            <number>-20</number>
           </property>
@@ -263,16 +233,14 @@
           <property name="tickInterval">
            <number>5</number>
           </property>
-         </widget>
+         <property name="toolTip"><string>Crane: от −60 до +5 °C.</string></property></widget>
         </item>
         <item>
          <widget class="QSlider" name="sl_temp_max">
           <property name="minimum">
-           <number>20</number>
-          </property>
+           <number>30</number></property>
           <property name="maximum">
-           <number>80</number>
-          </property>
+           <number>80</number></property>
           <property name="value">
            <number>40</number>
           </property>
@@ -285,7 +253,7 @@
           <property name="tickInterval">
            <number>5</number>
           </property>
-         </widget>
+         <property name="toolTip"><string>Crane: от +30 до +80 °C.</string></property></widget>
         </item>
        </layout>
       </item>

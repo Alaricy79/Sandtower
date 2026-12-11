@@ -1,2 +1,171 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<ui version="4.0"><class>CraneStandardsForm</class><widget class="QWidget" name="CraneStandardsForm"><property name="windowTitle"><string>Стандарты компонентов крана</string></property><layout class="QVBoxLayout" name="verticalLayout_main"><item><widget class="QGroupBox" name="gb_bridge_standards"><property name="title"><string>Мост</string></property><layout class="QGridLayout" name="grid_gb_bridge_standards"><item row="0" column="0"><widget class="QLabel" name="lb_std_bridge_red"><property name="text"><string>Редуктор передвижения моста</string></property></widget></item><item row="0" column="1"><widget class="QComboBox" name="cb_std_bridge_red" /></item><item row="1" column="0"><widget class="QLabel" name="lb_std_bridge_mot"><property name="text"><string>Двигатель передвижения моста</string></property></widget></item><item row="1" column="1"><widget class="QComboBox" name="cb_std_bridge_mot" /></item></layout></widget></item><item><widget class="QGroupBox" name="gb_main_hoist_standards"><property name="title"><string>Главный подъём</string></property><layout class="QGridLayout" name="grid_gb_main_hoist_standards"><item row="0" column="0"><widget class="QLabel" name="lb_std_hook"><property name="text"><string>Крюк главного подъёма</string></property></widget></item><item row="0" column="1"><widget class="QComboBox" name="cb_std_hook" /></item><item row="1" column="0"><widget class="QLabel" name="lb_std_rope"><property name="text"><string>Канат главного подъёма</string></property></widget></item><item row="1" column="1"><widget class="QComboBox" name="cb_std_rope" /></item><item row="2" column="0"><widget class="QLabel" name="lb_std_hoist_red"><property name="text"><string>Редуктор главного подъёма</string></property></widget></item><item row="2" column="1"><widget class="QComboBox" name="cb_std_hoist_red" /></item><item row="3" column="0"><widget class="QLabel" name="lb_std_hoist_mot"><property name="text"><string>Двигатель главного подъёма</string></property></widget></item><item row="3" column="1"><widget class="QComboBox" name="cb_std_hoist_mot" /></item><item row="4" column="0"><widget class="QLabel" name="lb_std_hoist_brake"><property name="text"><string>Тормоз главного подъёма</string></property></widget></item><item row="4" column="1"><widget class="QComboBox" name="cb_std_hoist_brake" /></item></layout></widget></item><item><widget class="QGroupBox" name="gb_aux_hoist_standards"><property name="title"><string>Вспомогательный подъём</string></property><layout class="QGridLayout" name="grid_gb_aux_hoist_standards"><item row="0" column="0"><widget class="QLabel" name="lb_aux_std_hook"><property name="text"><string>Крюк вспомогательного подъёма</string></property></widget></item><item row="0" column="1"><widget class="QComboBox" name="cb_aux_std_hook" /></item><item row="1" column="0"><widget class="QLabel" name="lb_aux_std_rope"><property name="text"><string>Канат вспомогательного подъёма</string></property></widget></item><item row="1" column="1"><widget class="QComboBox" name="cb_aux_std_rope" /></item><item row="2" column="0"><widget class="QLabel" name="lb_aux_std_hoist_red"><property name="text"><string>Редуктор вспомогательного подъёма</string></property></widget></item><item row="2" column="1"><widget class="QComboBox" name="cb_aux_std_hoist_red" /></item><item row="3" column="0"><widget class="QLabel" name="lb_aux_std_hoist_mot"><property name="text"><string>Двигатель вспомогательного подъёма</string></property></widget></item><item row="3" column="1"><widget class="QComboBox" name="cb_aux_std_hoist_mot" /></item><item row="4" column="0"><widget class="QLabel" name="lb_aux_std_hoist_brake"><property name="text"><string>Тормоз вспомогательного подъёма</string></property></widget></item><item row="4" column="1"><widget class="QComboBox" name="cb_aux_std_hoist_brake" /></item></layout></widget></item><item><widget class="QTextBrowser" name="tb_crane_standards" /></item></layout></widget><resources /><connections /></ui>
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>CraneStandardsForm</class>
+ <widget class="QWidget" name="CraneStandardsForm">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>311</width>
+    <height>713</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Стандарты компонентов крана</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout_main" stretch="1,1,1,3">
+   <item>
+    <widget class="QGroupBox" name="gb_bridge_standards">
+     <property name="title">
+      <string>Мост</string>
+     </property>
+     <layout class="QGridLayout" name="grid_gb_bridge_standards" columnstretch="2,1">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lb_std_bridge_red">
+        <property name="text">
+         <string>Редуктор передвижения моста</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cb_std_bridge_red"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lb_std_bridge_mot">
+        <property name="text">
+         <string>Двигатель передвижения моста</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="cb_std_bridge_mot"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="gb_main_hoist_standards">
+     <property name="title">
+      <string>Главный подъём</string>
+     </property>
+     <layout class="QGridLayout" name="grid_gb_main_hoist_standards" columnstretch="2,1">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lb_std_hook">
+        <property name="text">
+         <string>Крюк главного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cb_std_hook"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lb_std_rope">
+        <property name="text">
+         <string>Канат главного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="cb_std_rope"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lb_std_hoist_red">
+        <property name="text">
+         <string>Редуктор главного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QComboBox" name="cb_std_hoist_red"/>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lb_std_hoist_mot">
+        <property name="text">
+         <string>Двигатель главного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QComboBox" name="cb_std_hoist_mot"/>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="lb_std_hoist_brake">
+        <property name="text">
+         <string>Тормоз главного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QComboBox" name="cb_std_hoist_brake"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="gb_aux_hoist_standards">
+     <property name="title">
+      <string>Вспомогательный подъём</string>
+     </property>
+     <layout class="QGridLayout" name="grid_gb_aux_hoist_standards" columnstretch="2,1">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lb_aux_std_hook">
+        <property name="text">
+         <string>Крюк вспомогательного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cb_aux_std_hook"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lb_aux_std_rope">
+        <property name="text">
+         <string>Канат вспомогательного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="cb_aux_std_rope"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lb_aux_std_hoist_red">
+        <property name="text">
+         <string>Редуктор вспомогательного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QComboBox" name="cb_aux_std_hoist_red"/>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lb_aux_std_hoist_mot">
+        <property name="text">
+         <string>Двигатель вспомогательного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QComboBox" name="cb_aux_std_hoist_mot"/>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="lb_aux_std_hoist_brake">
+        <property name="text">
+         <string>Тормоз вспомогательного подъёма</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QComboBox" name="cb_aux_std_hoist_brake"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTextBrowser" name="tb_crane_standards"/>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

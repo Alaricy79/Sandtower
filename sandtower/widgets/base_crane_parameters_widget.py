@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (
     QStyleOptionGroupBox,
 )
 from crane import crane
-from ..forms.ui_base_crane_parameters_form import Ui_BaseCraneParametersForm
+from ..forms.ui_base_crane_parameters_form import Ui_base_crane_parameters_form
+from .crane_constraints import FIELD_MAX_REFERENCES, FIELD_RANGES, SPEED_FIELDS
 
 
 class BaseCraneParametersWidget(QWidget):
@@ -18,7 +19,7 @@ class BaseCraneParametersWidget(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.ui = Ui_BaseCraneParametersForm()
+        self.ui = Ui_base_crane_parameters_form()
         self.ui.setupUi(self)
 
         # Возвращаем фокус на первую вкладку при запуске (в .ui сохранилась 1-я)
@@ -30,8 +31,7 @@ class BaseCraneParametersWidget(QWidget):
             self.ui.dsb_bridge_speed,
             self.ui.dsb_trolley_speed,
         ]
-        for box in self.speed_boxes:
-            box.setMaximum(300.0)
+        self._configure_crane_limits()
 
         # Режимы механизмов
         self.machinery_mode_boxes = [
@@ -136,15 +136,15 @@ class BaseCraneParametersWidget(QWidget):
 
         # Скорости
         speeds_rows = [
-            f"<li>Главный подъём: <b>{self.ui.dsb_hoist_speed.value():g} {speed_unit}</b></li>",
+            f"<li>Главный подъём: <b>{self.ui.dsb_hoist_speed.value():.2f} {speed_unit}</b></li>",
         ]
         if has_aux:
             speeds_rows.append(
-                f"<li>Вспомогательный подъём: <b>{self.ui.dsb_aux_hoist_speed.value():g} {speed_unit}</b></li>"
+                f"<li>Вспомогательный подъём: <b>{self.ui.dsb_aux_hoist_speed.value():.2f} {speed_unit}</b></li>"
             )
         speeds_rows.extend([
-            f"<li>Передвижение моста: <b>{self.ui.dsb_bridge_speed.value():g} {speed_unit}</b></li>",
-            f"<li>Передвижение тележки: <b>{self.ui.dsb_trolley_speed.value():g} {speed_unit}</b></li>",
+            f"<li>Передвижение моста: <b>{self.ui.dsb_bridge_speed.value():.2f} {speed_unit}</b></li>",
+            f"<li>Передвижение тележки: <b>{self.ui.dsb_trolley_speed.value():.2f} {speed_unit}</b></li>",
         ])
 
         # Высоты (диапазоны) подъёма
@@ -199,9 +199,9 @@ class BaseCraneParametersWidget(QWidget):
             "mod": self.ui.sb_mod.value(),
             "span": self.ui.dsb_span.value(),
             "height": self.ui.dsb_height.value(),
-            "hoist_speed": self.ui.dsb_hoist_speed.value(),
-            "bridge_speed": self.ui.dsb_bridge_speed.value(),
-            "trolley_speed": self.ui.dsb_trolley_speed.value(),
+            "hoist_speed": self._speed_for_crane(self.ui.dsb_hoist_speed),
+            "bridge_speed": self._speed_for_crane(self.ui.dsb_bridge_speed),
+            "trolley_speed": self._speed_for_crane(self.ui.dsb_trolley_speed),
             "bridge_mod": self.ui.sb_bridge_mod.value(),
             "trolley_mod": self.ui.sb_trolley_mod.value(),
         }
@@ -209,13 +209,115 @@ class BaseCraneParametersWidget(QWidget):
             values.update({
                 "aux_cap": self.ui.dsb_aux_cap.value(),
                 "aux_height": self.ui.dsb_aux_height.value(),
-                "aux_hoist_speed": self.ui.dsb_aux_hoist_speed.value(),
+                "aux_hoist_speed": self._speed_for_crane(self.ui.dsb_aux_hoist_speed),
                 "aux_mod": self.ui.sb_aux_mod.value(),
             })
         return {key: value if value > 0 else None for key, value in values.items()}
 
     def _emit_data_changed(self, *_):
         self.data_changed.emit(self.get_data())
+
+    def apply_defaults(self, result_data: dict):
+        """Применяет Crane-дефолты, оставляя поля без дефолтера как есть."""
+        for key, widget in (
+            ("bridge_mod", self.ui.sb_bridge_mod),
+            ("trolley_mod", self.ui.sb_trolley_mod),
+            ("aux_mod", self.ui.sb_aux_mod),
+            ("aux_height", self.ui.dsb_aux_height),
+            ("hoist_speed", self.ui.dsb_hoist_speed),
+            ("aux_hoist_speed", self.ui.dsb_aux_hoist_speed),
+            ("bridge_speed", self.ui.dsb_bridge_speed),
+            ("trolley_speed", self.ui.dsb_trolley_speed),
+        ):
+            if key.startswith("aux_") and not self.ui.cb_has_aux_hoist.isChecked():
+                continue
+            value = result_data.get(key)
+            if value is None:
+                continue
+            if key.endswith("speed") and self.ui.pb_x60.isChecked():
+                value = float(value) / 60
+            widget.setValue(value)
+        crane_mode = result_data.get("mod")
+        if crane_mode is not None:
+            self.ui.sb_cap_mode.setValue(int(crane_mode))
+
+    def _configure_crane_limits(self):
+        fields = {
+            "cap": self.ui.dsb_cap,
+            "aux_cap": self.ui.dsb_aux_cap,
+            "span": self.ui.dsb_span,
+            "height": self.ui.dsb_height,
+            "aux_height": self.ui.dsb_aux_height,
+            "hoist_speed": self.ui.dsb_hoist_speed,
+            "aux_hoist_speed": self.ui.dsb_aux_hoist_speed,
+            "bridge_speed": self.ui.dsb_bridge_speed,
+            "trolley_speed": self.ui.dsb_trolley_speed,
+        }
+        for key, widget in fields.items():
+            minimum, maximum = FIELD_RANGES[key]
+            widget.setRange(0, maximum)  # 0 is the UI's "not entered" sentinel.
+            widget.setSpecialValueText("— не задано —")
+            widget.setKeyboardTracking(False)
+            widget.setToolTip(f"Границы Crane: {minimum:g}…{maximum:g}; 0 означает «не задано».")
+            if key in SPEED_FIELDS:
+                widget.setDecimals(2)
+            elif key in {"cap", "aux_cap"}:
+                widget.setDecimals(2)
+            if key in SPEED_FIELDS:
+                widget.valueChanged.connect(
+                    lambda value, box=widget: self._clamp_speed_value(box, value)
+                )
+            else:
+                widget.valueChanged.connect(
+                    lambda value, box=widget, lower=minimum: self._clamp_optional_value(box, value, lower)
+                )
+
+        for key, widget in (("mod", self.ui.sb_mod), ("bridge_mod", self.ui.sb_bridge_mod),
+                            ("trolley_mod", self.ui.sb_trolley_mod), ("aux_mod", self.ui.sb_aux_mod),
+                            ("cap_mode", self.ui.sb_cap_mode)):
+            minimum, maximum = FIELD_RANGES.get(key, FIELD_RANGES["mod"])
+            widget.setRange(int(minimum), int(maximum))
+            widget.setToolTip(f"Границы Crane: {int(minimum)}…{int(maximum)}.")
+
+        self.ui.dsb_cap.valueChanged.connect(self._sync_aux_capacity_limit)
+        self._sync_aux_capacity_limit()
+        self._apply_speed_display_limits(self.ui.pb_x60.isChecked())
+
+    def _sync_aux_capacity_limit(self, *_):
+        reference = FIELD_MAX_REFERENCES.get("aux_cap", "cap")
+        capacity = getattr(self.ui, "dsb_" + reference).value()
+        maximum = FIELD_RANGES[reference][1]
+        self.ui.dsb_aux_cap.setMaximum(min(capacity, maximum) if capacity > 0 else maximum)
+
+    @staticmethod
+    def _clamp_optional_value(widget, value: float, minimum: float):
+        if 0 < value < minimum:
+            widget.blockSignals(True)
+            widget.setValue(minimum)
+            widget.blockSignals(False)
+
+    def _apply_speed_display_limits(self, meters_per_second: bool):
+        minimum, maximum = FIELD_RANGES["hoist_speed"]
+        divisor = 60.0 if meters_per_second else 1.0
+        upper = maximum / divisor
+        for box in self.speed_boxes:
+            box.setRange(0, upper)
+            box.setDecimals(2)
+            box.setSpecialValueText("— не задано —")
+            box.setToolTip(f"Границы Crane: {minimum:g}…{maximum:g} м/мин.")
+
+    def _clamp_speed_value(self, widget, value: float):
+        divisor = 60 if self.ui.pb_x60.isChecked() else 1
+        minimum = FIELD_RANGES["hoist_speed"][0] / divisor
+        if divisor == 60:
+            minimum = max(minimum, 0.01)
+        self._clamp_optional_value(widget, value, minimum)
+
+    def _speed_for_crane(self, widget) -> float:
+        value = widget.value()
+        if value <= 0:
+            return 0
+        return value * 60 if self.ui.pb_x60.isChecked() else value
 
     # --- Работа с фреймворком crane (PtahProcessor) ---
 
@@ -410,19 +512,23 @@ class BaseCraneParametersWidget(QWidget):
         self.update_summary()
 
     def on_x60_toggled(self, checked: bool):
-        factor = 60.0 if checked else (1.0 / 60.0)
+        factor = (1.0 / 60.0) if checked else 60.0
 
         for box in self.speed_boxes:
-            if not box.isEnabled():
-                continue
+            box.setMaximum(FIELD_RANGES["hoist_speed"][1] * 60)
             box.blockSignals(True)
-            box.setValue(round(box.value() * factor, 4))
+            converted = round(box.value() * factor, 2)
+            if box.value() > 0 and converted == 0:
+                converted = 0.01
+            box.setValue(converted)
             box.blockSignals(False)
 
+        self._apply_speed_display_limits(checked)
+
         if checked:
-            self.ui.pb_x60.setText("all / 60")
+            self.ui.pb_x60.setText("all × 60")
         else:
-            self.ui.pb_x60.setText("all x 60")
+            self.ui.pb_x60.setText("all / 60")
 
         self.update_summary()
 

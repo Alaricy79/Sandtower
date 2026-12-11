@@ -1,2 +1,869 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<ui version="4.0"><class>AdditionalParametersForm</class><widget class="QWidget" name="AdditionalParametersForm"><property name="windowTitle"><string>Параметры компонентов крана</string></property><layout class="QVBoxLayout" name="verticalLayout_main"><item><widget class="QScrollArea" name="scrollArea_parameters"><property name="widgetResizable"><bool>true</bool></property><widget class="QWidget" name="scrollAreaWidgetContents"><layout class="QVBoxLayout" name="verticalLayout_parameters"><item><widget class="QGroupBox" name="gb_bridge_parameters"><property name="title"><string>Параметры моста</string></property><layout class="QGridLayout" name="grid_gb_bridge_parameters"><item row="0" column="0"><widget class="QLabel" name="lb_qnt_bridge_wheel"><property name="text"><string>Количество колёс моста</string></property></widget></item><item row="0" column="1"><widget class="QSpinBox" name="sb_qnt_bridge_wheel"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="1" column="0"><widget class="QLabel" name="lb_qnt_bridge_drive"><property name="text"><string>Количество приводов моста</string></property></widget></item><item row="1" column="1"><widget class="QSpinBox" name="sb_qnt_bridge_drive"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item></layout></widget></item><item><widget class="QGroupBox" name="gb_main_hoist"><property name="title"><string>Параметры главной лебёдки</string></property><layout class="QGridLayout" name="grid_gb_main_hoist"><item row="0" column="0"><widget class="QLabel" name="lb_n_ropes"><property name="text"><string>Ветви каната на крюковой подвеске</string></property></widget></item><item row="0" column="1"><widget class="QSpinBox" name="sb_n_ropes"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="1" column="0"><widget class="QLabel" name="lb_n_drum"><property name="text"><string>Ветви каната на барабане</string></property></widget></item><item row="1" column="1"><widget class="QSpinBox" name="sb_n_drum"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="2" column="0"><widget class="QLabel" name="lb_qnt_drums"><property name="text"><string>Количество барабанов</string></property></widget></item><item row="2" column="1"><widget class="QSpinBox" name="sb_qnt_drums"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="3" column="0"><widget class="QLabel" name="lb_qnt_red"><property name="text"><string>Количество редукторов</string></property></widget></item><item row="3" column="1"><widget class="QSpinBox" name="sb_qnt_red"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="4" column="0"><widget class="QLabel" name="lb_qnt_mot"><property name="text"><string>Количество двигателей</string></property></widget></item><item row="4" column="1"><widget class="QSpinBox" name="sb_qnt_mot"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="5" column="0"><widget class="QLabel" name="lb_qnt_brake"><property name="text"><string>Количество тормозов</string></property></widget></item><item row="5" column="1"><widget class="QSpinBox" name="sb_qnt_brake"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="6" column="0"><widget class="QLabel" name="lb_qnt_hooks"><property name="text"><string>Количество крюков</string></property></widget></item><item row="6" column="1"><widget class="QSpinBox" name="sb_qnt_hooks"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="7" column="0"><widget class="QLabel" name="lb_drum_diam"><property name="text"><string>Диаметр барабана, мм</string></property></widget></item><item row="7" column="1"><widget class="QComboBox" name="cb_drum_diam" /></item><item row="8" column="0"><widget class="QLabel" name="lb_gripperty"><property name="text"><string>Грейферный подъём</string></property></widget></item><item row="8" column="1"><widget class="QCheckBox" name="cb_gripperty" /></item></layout></widget></item><item><widget class="QGroupBox" name="gb_aux_hoist"><property name="title"><string>Параметры вспомогательной лебёдки</string></property><layout class="QGridLayout" name="grid_gb_aux_hoist"><item row="0" column="0"><widget class="QLabel" name="lb_aux_n_ropes"><property name="text"><string>Ветви каната на крюковой подвеске</string></property></widget></item><item row="0" column="1"><widget class="QSpinBox" name="sb_aux_n_ropes"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="1" column="0"><widget class="QLabel" name="lb_aux_n_drum"><property name="text"><string>Ветви каната на барабане</string></property></widget></item><item row="1" column="1"><widget class="QSpinBox" name="sb_aux_n_drum"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="2" column="0"><widget class="QLabel" name="lb_aux_qnt_drums"><property name="text"><string>Количество барабанов</string></property></widget></item><item row="2" column="1"><widget class="QSpinBox" name="sb_aux_qnt_drums"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="3" column="0"><widget class="QLabel" name="lb_aux_qnt_red"><property name="text"><string>Количество редукторов</string></property></widget></item><item row="3" column="1"><widget class="QSpinBox" name="sb_aux_qnt_red"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="4" column="0"><widget class="QLabel" name="lb_aux_qnt_mot"><property name="text"><string>Количество двигателей</string></property></widget></item><item row="4" column="1"><widget class="QSpinBox" name="sb_aux_qnt_mot"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="5" column="0"><widget class="QLabel" name="lb_aux_qnt_brake"><property name="text"><string>Количество тормозов</string></property></widget></item><item row="5" column="1"><widget class="QSpinBox" name="sb_aux_qnt_brake"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="6" column="0"><widget class="QLabel" name="lb_aux_qnt_hooks"><property name="text"><string>Количество крюков</string></property></widget></item><item row="6" column="1"><widget class="QSpinBox" name="sb_aux_qnt_hooks"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="7" column="0"><widget class="QLabel" name="lb_aux_drum_diam"><property name="text"><string>Диаметр барабана, мм</string></property></widget></item><item row="7" column="1"><widget class="QComboBox" name="cb_aux_drum_diam" /></item><item row="8" column="0"><widget class="QLabel" name="lb_aux_gripperty"><property name="text"><string>Грейферный подъём</string></property></widget></item><item row="8" column="1"><widget class="QCheckBox" name="cb_aux_gripperty" /></item><item row="9" column="0"><widget class="QLabel" name="lb_is_aux_trolley"><property name="text"><string>Есть собственная тележка</string></property></widget></item><item row="9" column="1"><widget class="QCheckBox" name="cb_is_aux_trolley" /></item><item row="10" column="0"><widget class="QLabel" name="lb_aux_trolley_speed"><property name="text"><string>Скорость вспомогательной тележки</string></property></widget></item><item row="10" column="1"><widget class="QDoubleSpinBox" name="dsb_aux_trolley_speed"><property name="minimum"><double>0</double></property><property name="maximum"><double>100000.000000000000000</double></property><property name="decimals"><number>3</number></property></widget></item><item row="11" column="0"><widget class="QLabel" name="lb_aux_qnt_trolley_wheel"><property name="text"><string>Количество колёс вспомогательной тележки</string></property></widget></item><item row="11" column="1"><widget class="QSpinBox" name="sb_aux_qnt_trolley_wheel"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="12" column="0"><widget class="QLabel" name="lb_aux_qnt_trolley_drive"><property name="text"><string>Количество приводов вспомогательной тележки</string></property></widget></item><item row="12" column="1"><widget class="QSpinBox" name="sb_aux_qnt_trolley_drive"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="13" column="0"><widget class="QLabel" name="lb_aux_trolley_mod"><property name="text"><string>Режим работы вспомогательной тележки</string></property></widget></item><item row="13" column="1"><widget class="QSpinBox" name="sb_aux_trolley_mod"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item></layout></widget></item><item><widget class="QGroupBox" name="gb_trolley_parameters"><property name="title"><string>Параметры главной тележки</string></property><layout class="QGridLayout" name="grid_gb_trolley_parameters"><item row="0" column="0"><widget class="QLabel" name="lb_qnt_trolley_wheel"><property name="text"><string>Количество колёс главной тележки</string></property></widget></item><item row="0" column="1"><widget class="QSpinBox" name="sb_qnt_trolley_wheel"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="1" column="0"><widget class="QLabel" name="lb_qnt_trolley_drive"><property name="text"><string>Количество приводов главной тележки</string></property></widget></item><item row="1" column="1"><widget class="QSpinBox" name="sb_qnt_trolley_drive"><property name="minimum"><number>0</number></property><property name="maximum"><number>100000</number></property></widget></item><item row="2" column="0"><widget class="QLabel" name="lb_trolley_rail"><property name="text"><string>Подтележечный рельс</string></property></widget></item><item row="2" column="1"><widget class="QComboBox" name="cb_trolley_rail" /></item></layout></widget></item></layout></widget></widget></item></layout></widget><resources /><connections /></ui>
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AdditionalParametersForm</class>
+ <widget class="QWidget" name="AdditionalParametersForm">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>494</width>
+    <height>886</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Параметры компонентов крана</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout_main">
+   <item>
+    <widget class="QScrollArea" name="scrollArea_parameters">
+     <property name="widgetResizable">
+      <bool>true</bool>
+     </property>
+     <widget class="QWidget" name="scrollAreaWidgetContents">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>474</width>
+        <height>866</height>
+       </rect>
+      </property>
+      <layout class="QVBoxLayout" name="verticalLayout_parameters">
+       <item>
+        <widget class="QGroupBox" name="gb_bridge_parameters">
+         <property name="title">
+          <string>Параметры моста</string>
+         </property>
+         <layout class="QGridLayout" name="grid_gb_bridge_parameters" columnstretch="4,1">
+          <item row="0" column="0">
+           <widget class="QLabel" name="lb_qnt_bridge_wheel">
+            <property name="text">
+             <string>Количество колёс моста</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="cb_qnt_bridge_wheel">
+            <item>
+             <property name="text">
+              <string>4</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>8</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>16</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="lb_qnt_bridge_drive">
+            <property name="text">
+             <string>Количество приводов моста</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QComboBox" name="cb_qnt_bridge_drive">
+            <item>
+             <property name="text">
+              <string>2</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>4</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>8</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gb_main_hoist">
+         <property name="title">
+          <string>Параметры главной лебёдки</string>
+         </property>
+         <layout class="QGridLayout" name="grid_gb_main_hoist" columnstretch="4,1">
+          <item row="0" column="0">
+           <widget class="QLabel" name="lb_n_ropes">
+            <property name="text">
+             <string>Ветви каната на крюковой подвеске</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QSpinBox" name="sb_n_ropes">
+            <property name="toolTip">
+             <string>Crane: 1…36; 0 означает «не задано».</string>
+            </property>
+            <property name="specialValueText">
+             <string>— не задано —</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>36</number>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="lb_n_drum">
+            <property name="text">
+             <string>Ветви каната на барабане</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QSpinBox" name="sb_n_drum">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="lb_qnt_drums">
+            <property name="text">
+             <string>Количество барабанов</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QSpinBox" name="sb_qnt_drums">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="0">
+           <widget class="QLabel" name="lb_qnt_red">
+            <property name="text">
+             <string>Количество редукторов</string>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="1">
+           <widget class="QSpinBox" name="sb_qnt_red">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="0">
+           <widget class="QLabel" name="lb_qnt_mot">
+            <property name="text">
+             <string>Количество двигателей</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="1">
+           <widget class="QSpinBox" name="sb_qnt_mot">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="0">
+           <widget class="QLabel" name="lb_qnt_brake">
+            <property name="text">
+             <string>Количество тормозов</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="1">
+           <widget class="QSpinBox" name="sb_qnt_brake">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="0">
+           <widget class="QLabel" name="lb_qnt_hooks">
+            <property name="text">
+             <string>Количество крюков</string>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="1">
+           <widget class="QSpinBox" name="sb_qnt_hooks">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="0">
+           <widget class="QLabel" name="lb_drum_diam">
+            <property name="text">
+             <string>Диаметр барабана, мм</string>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="1">
+           <widget class="QComboBox" name="cb_drum_diam">
+            <item>
+             <property name="text">
+              <string>159</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>254</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>273</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>325</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>385</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>404</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>426</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>510</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>530</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>550</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>610</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>630</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>650</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>700</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>750</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>800</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>850</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>900</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>950</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1000</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1065</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1250</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1300</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1400</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1500</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1600</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="8" column="0">
+           <widget class="QLabel" name="lb_gripperty">
+            <property name="text">
+             <string>Грейферный подъём</string>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="1">
+           <widget class="QCheckBox" name="cb_gripperty"/>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gb_aux_hoist">
+         <property name="title">
+          <string>Параметры вспомогательной лебёдки</string>
+         </property>
+         <layout class="QGridLayout" name="grid_gb_aux_hoist" columnstretch="4,1">
+          <item row="0" column="0">
+           <widget class="QLabel" name="lb_aux_n_ropes">
+            <property name="text">
+             <string>Ветви каната на крюковой подвеске</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QSpinBox" name="sb_aux_n_ropes">
+            <property name="toolTip">
+             <string>Crane: 1…36; 0 означает «не задано».</string>
+            </property>
+            <property name="specialValueText">
+             <string>— не задано —</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>36</number>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="lb_aux_n_drum">
+            <property name="text">
+             <string>Ветви каната на барабане</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QSpinBox" name="sb_aux_n_drum">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="lb_aux_qnt_drums">
+            <property name="text">
+             <string>Количество барабанов</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QSpinBox" name="sb_aux_qnt_drums">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="0">
+           <widget class="QLabel" name="lb_aux_qnt_red">
+            <property name="text">
+             <string>Количество редукторов</string>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="1">
+           <widget class="QSpinBox" name="sb_aux_qnt_red">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="0">
+           <widget class="QLabel" name="lb_aux_qnt_mot">
+            <property name="text">
+             <string>Количество двигателей</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="1">
+           <widget class="QSpinBox" name="sb_aux_qnt_mot">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="0">
+           <widget class="QLabel" name="lb_aux_qnt_brake">
+            <property name="text">
+             <string>Количество тормозов</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="1">
+           <widget class="QSpinBox" name="sb_aux_qnt_brake">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="0">
+           <widget class="QLabel" name="lb_aux_qnt_hooks">
+            <property name="text">
+             <string>Количество крюков</string>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="1">
+           <widget class="QSpinBox" name="sb_aux_qnt_hooks">
+            <property name="toolTip">
+             <string>Crane проверяет целое число; дополнительная верхняя граница не задана.</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>2147483647</number>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="0">
+           <widget class="QLabel" name="lb_aux_drum_diam">
+            <property name="text">
+             <string>Диаметр барабана, мм</string>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="1">
+           <widget class="QComboBox" name="cb_aux_drum_diam">
+            <item>
+             <property name="text">
+              <string>159</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>254</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>273</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>325</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>385</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>404</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>426</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>510</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>530</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>550</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>610</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>630</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>650</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>700</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>750</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>800</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>850</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>900</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>950</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1000</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1065</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1250</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1300</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1400</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1500</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1600</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="8" column="0">
+           <widget class="QLabel" name="lb_aux_gripperty">
+            <property name="text">
+             <string>Грейферный подъём</string>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="1">
+           <widget class="QCheckBox" name="cb_aux_gripperty"/>
+          </item>
+          <item row="9" column="0">
+           <widget class="QLabel" name="lb_is_aux_trolley">
+            <property name="text">
+             <string>Есть собственная тележка</string>
+            </property>
+           </widget>
+          </item>
+          <item row="9" column="1">
+           <widget class="QCheckBox" name="cb_is_aux_trolley"/>
+          </item>
+          <item row="10" column="0">
+           <widget class="QLabel" name="lb_aux_trolley_speed">
+            <property name="text">
+             <string>Скорость вспомогательной тележки</string>
+            </property>
+           </widget>
+          </item>
+          <item row="10" column="1">
+           <widget class="QDoubleSpinBox" name="dsb_aux_trolley_speed">
+            <property name="toolTip">
+             <string>Crane: 0.01…150; 0 означает «не задано».</string>
+            </property>
+            <property name="specialValueText">
+             <string>— не задано —</string>
+            </property>
+            <property name="decimals">
+             <number>2</number>
+            </property>
+            <property name="minimum">
+             <double>0.000000000000000</double>
+            </property>
+            <property name="maximum">
+             <double>150.000000000000000</double>
+            </property>
+           </widget>
+          </item>
+          <item row="11" column="0">
+           <widget class="QLabel" name="lb_aux_qnt_trolley_wheel">
+            <property name="text">
+             <string>Количество колёс вспомогательной тележки</string>
+            </property>
+           </widget>
+          </item>
+          <item row="11" column="1">
+           <widget class="QComboBox" name="cb_aux_qnt_trolley_wheel">
+            <item>
+             <property name="text">
+              <string>4</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>8</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="12" column="0">
+           <widget class="QLabel" name="lb_aux_qnt_trolley_drive">
+            <property name="text">
+             <string>Количество приводов вспомогательной тележки</string>
+            </property>
+           </widget>
+          </item>
+          <item row="12" column="1">
+           <widget class="QComboBox" name="cb_aux_qnt_trolley_drive">
+            <item>
+             <property name="text">
+              <string>2</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>4</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="13" column="0">
+           <widget class="QLabel" name="lb_aux_trolley_mod">
+            <property name="text">
+             <string>Режим работы вспомогательной тележки</string>
+            </property>
+           </widget>
+          </item>
+          <item row="13" column="1">
+           <widget class="QSpinBox" name="sb_aux_trolley_mod">
+            <property name="toolTip">
+             <string>Crane: 1…8; 0 означает «не задано».</string>
+            </property>
+            <property name="specialValueText">
+             <string>— не задано —</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>8</number>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gb_trolley_parameters">
+         <property name="title">
+          <string>Параметры главной тележки</string>
+         </property>
+         <layout class="QGridLayout" name="grid_gb_trolley_parameters" columnstretch="4,1">
+          <item row="0" column="0">
+           <widget class="QLabel" name="lb_qnt_trolley_wheel">
+            <property name="text">
+             <string>Количество колёс главной тележки</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="cb_qnt_trolley_wheel">
+            <item>
+             <property name="text">
+              <string>4</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>8</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="lb_qnt_trolley_drive">
+            <property name="text">
+             <string>Количество приводов главной тележки</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QComboBox" name="cb_qnt_trolley_drive">
+            <item>
+             <property name="text">
+              <string>2</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>4</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="lb_trolley_rail">
+            <property name="text">
+             <string>Подтележечный рельс</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QComboBox" name="cb_trolley_rail"/>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
