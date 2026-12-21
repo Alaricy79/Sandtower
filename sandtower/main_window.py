@@ -159,8 +159,10 @@ class MainWindow(QMainWindow):
             self.crane_standards.apply_defaults(result, group)
 
     def save_and_validate_inputs(self) -> bool:
-        """Формирует имя, проверяет параметры и обновляет сводку."""
-        self.ui.le_this_crane_name.setText(self._generate_crane_name())
+        """Формирует имя (если не задано), проверяет параметры и обновляет сводку."""
+        if not self.ui.le_this_crane_name.text().strip():
+            self.ui.le_this_crane_name.setText(self._generate_crane_name())
+    
         input_data = self.collect_input_data()
         try:
             processor = self._process_crane_data(input_data)

@@ -2,7 +2,17 @@ import importlib.util
 import inspect
 import os
 import sys
-from PySide6.QtWidgets import QApplication, QMainWindow, QTabWidget, QWidget, QMessageBox
+from pathlib import Path
+
+# 1. Добавляем корневую папку проекта в sys.path (исправляет No module named 'sandtower')
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from PySide6.QtWidgets import (
+    QApplication, QMainWindow, QTabWidget, QWidget,
+    QMessageBox, QDialog, QLabel, QVBoxLayout
+)
 
 
 def load_ui_classes_from_folder(folder_path: str) -> list[tuple[str, type]]:
@@ -17,18 +27,15 @@ def load_ui_classes_from_folder(folder_path: str) -> list[tuple[str, type]]:
         return found_uis
 
     for filename in sorted(os.listdir(folder_path)):
-        # Ищем только сгенерированные файлы вида ui_*.py
         if filename.startswith("ui_") and filename.endswith(".py"):
             filepath = os.path.join(folder_path, filename)
             module_name = filename[:-3]
 
             try:
-                # Динамически загружаем .py файл как модуль
                 spec = importlib.util.spec_from_file_location(module_name, filepath)
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
 
-                # Ищем внутри модуля класс, имя которого начинается с "Ui_"
                 for name, obj in inspect.getmembers(module, inspect.isclass):
                     if name.startswith("Ui_"):
                         found_uis.append((filename, obj))
@@ -40,10 +47,25 @@ def load_ui_classes_from_folder(folder_path: str) -> list[tuple[str, type]]:
     return found_uis
 
 
+def create_matching_container(ui_class: type) -> QWidget:
+    """Подбирает подходящий базовый контейнер (QMainWindow / QDialog / QWidget) для setupUi."""
+    try:
+        src = inspect.getsource(ui_class.setupUi)
+    except (OSError, TypeError):
+        src = ""
+
+    if ui_class.__name__ == "Ui_MainWindow" or "setCentralWidget" in src:
+        return QMainWindow()
+    if ui_class.__name__ == "Ui_Dialog":
+        return QDialog()
+    return QWidget()
+
+
 class FormPreviewWindow(QMainWindow):
     def __init__(self, forms_dir: str):
         super().__init__()
         self.setWindowTitle("Предпросмотр всех UI-форм (forms/)")
+        self.resize(1000, 700)
 
         self.tabs = QTabWidget()
         self.setCentralWidget(self.tabs)
@@ -59,18 +81,25 @@ class FormPreviewWindow(QMainWindow):
             )
             return
 
-        # Для каждой найденной формы создаем вкладку и «натягиваем» интерфейс
+        # Для каждой найденной формы создаём вкладку с подходящим контейнером
         for filename, ui_class in ui_list:
-            container = QWidget()
-            ui = ui_class()
-            ui.setupUi(container)
-            self.tabs.addTab(container, filename)
+            try:
+                container = create_matching_container(ui_class)
+                ui = ui_class()
+                ui.setupUi(container)
+                self.tabs.addTab(container, filename)
+            except Exception as e:
+                # Если конкретная форма упала — выводим ошибку на её вкладке, не роняя программу
+                err_widget = QWidget()
+                err_layout = QVBoxLayout(err_widget)
+                err_layout.addWidget(QLabel(f"Ошибка инициализации {filename}:\n{e}"))
+                self.tabs.addTab(err_widget, f"[ERR] {filename}")
+                print(f"[ОШИБКА] Ошибка setupUi для {filename}: {e}")
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
 
-    # Определяем путь к папке forms относительно этого скрипта
     base_dir = os.path.dirname(os.path.abspath(__file__))
     forms_folder = os.path.join(base_dir, "forms")
 
