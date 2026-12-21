@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>457</width>
-    <height>348</height>
+    <width>400</width>
+    <height>200</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -67,7 +67,7 @@ QTabBar::tab:last:selected {
 </string>
      </property>
      <property name="currentIndex">
-      <number>1</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="t_real">
       <attribute name="title">
@@ -89,7 +89,7 @@ QTabBar::tab:last:selected {
              </sizepolicy>
             </property>
             <property name="text">
-             <string>Выбрать</string>
+             <string>Выбрать цех или площадку</string>
             </property>
            </widget>
           </item>
@@ -102,7 +102,7 @@ QTabBar::tab:last:selected {
              </sizepolicy>
             </property>
             <property name="text">
-             <string>Создать</string>
+             <string>Создать цех или площадку</string>
             </property>
            </widget>
           </item>
@@ -118,7 +118,7 @@ QTabBar::tab:last:selected {
              </sizepolicy>
             </property>
             <property name="text">
-             <string>Создать на базе выбранного</string>
+             <string>Создать цех или площадку на базе выбранного</string>
             </property>
            </widget>
           </item>
@@ -147,7 +147,7 @@ QTabBar::tab:last:selected {
              </sizepolicy>
             </property>
             <property name="text">
-             <string>Выбрать</string>
+             <string>Выбрать юр.лицо</string>
             </property>
            </widget>
           </item>
@@ -160,7 +160,7 @@ QTabBar::tab:last:selected {
              </sizepolicy>
             </property>
             <property name="text">
-             <string>Создать</string>
+             <string>Создать юр.лицо</string>
             </property>
            </widget>
           </item>
@@ -176,7 +176,7 @@ QTabBar::tab:last:selected {
              </sizepolicy>
             </property>
             <property name="text">
-             <string>Создать на базе выбранного</string>
+             <string>Создать юр.лицо на базе выбранного</string>
             </property>
            </widget>
           </item>
@@ -189,6 +189,59 @@ QTabBar::tab:last:selected {
       <attribute name="title">
        <string>Организационные</string>
       </attribute>
+      <layout class="QGridLayout" name="gridLayout_4">
+       <item row="0" column="0">
+        <widget class="QGroupBox" name="groupBox">
+         <property name="title">
+          <string>Заявки (на один кран) или тендеры (на несколько)</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_3">
+          <item>
+           <widget class="QPushButton" name="pb_choose_tender">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="text">
+             <string>Выбрать тендер или заявку</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pb_create_tender">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="text">
+             <string>Создать тендер или заявку</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pb_create_with_choosen_tender">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="text">
+             <string>Создать тендер или заявку на базе выбранного</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
      </widget>
     </widget>
    </item>
