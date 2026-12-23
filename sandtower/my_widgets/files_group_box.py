@@ -17,9 +17,10 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QFileDialog,
+    QFileIconProvider,
     QApplication,
 )
-from PySide6.QtCore import Qt, Signal, QUrl
+from PySide6.QtCore import Qt, Signal, QUrl, QFileInfo, QSize
 from PySide6.QtGui import QDesktopServices
 
 try:
@@ -47,6 +48,10 @@ class FilesListWidget(QListWidget):
 
         self.itemDoubleClicked.connect(self._open_file)
         self._set_default_style()
+        self._icon_provider = QFileIconProvider()
+        self._icon_cache = {}
+        self.setIconSize(QSize(20, 20))
+
 
     def _set_default_style(self):
         self.setStyleSheet("""
@@ -129,9 +134,16 @@ class FilesListWidget(QListWidget):
                 os.remove(file_path)
             self.takeItem(self.row(item))
             self.file_removed.emit(file_path)
-
+    
+    def _get_file_icon(self, file_path: str):
+        ext = Path(file_path).suffix.lower()
+        if ext not in self._icon_cache:
+            self._icon_cache[ext] = self._icon_provider.icon(QFileInfo(file_path))
+        return self._icon_cache[ext]
+    
     def _add_item_to_ui(self, file_name: str, file_path: str):
         item = QListWidgetItem(file_name)
+        item.setIcon(self._get_file_icon(file_path))
         item.setData(Qt.ItemDataRole.UserRole, file_path)
         item.setToolTip(f"Двойной клик — открыть\nDel — удалить\nФайл: {file_path}")
         self.addItem(item)
