@@ -1,3 +1,4 @@
+import json
 import urllib.request
 from urllib.parse import urlparse, urlunparse, unquote, quote
 
@@ -5,6 +6,7 @@ import sys
 import os
 import re
 import struct
+import subprocess
 import shutil
 import tempfile
 from pathlib import Path
@@ -18,10 +20,12 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QFileDialog,
     QFileIconProvider,
+    QInputDialog,
+    QMenu,
     QApplication,
 )
 from PySide6.QtCore import Qt, Signal, QUrl, QFileInfo, QSize
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QColor, QAction
 
 try:
     import win32com.client
@@ -31,27 +35,36 @@ except ImportError:
 
 
 class FilesListWidget(QListWidget):
-    """Универсальный список файлов с поддержкой Drag & Drop из проводника и Outlook."""
+    """Универсальный список файлов с поддержкой Drag & Drop (проводник, браузер, Outlook) и комментариев."""
 
-    file_added = Signal(str, str)    # (путь_сохранения, имя_файла)
-    file_removed = Signal(str)       # (путь_сохранения)
+    META_FILENAME = "_meta.json"
+    ROLE_FILE_PATH = Qt.ItemDataRole.UserRole
+    ROLE_FILE_NAME = Qt.ItemDataRole.UserRole + 1
+
+    file_added = Signal(str, str)       # (путь_сохранения, имя_файла)
+    file_removed = Signal(str)          # (путь_сохранения)
+    comment_changed = Signal(str, str)  # (путь_сохранения, текст_комментария)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.storage_dir = Path("data/files")
         self.dialog_title = "Выберите файлы"
         self.file_filter = "Все файлы (*.*);;Документы (*.pdf *.doc *.docx *.xls *.xlsx *.msg)"
+        self._comments: dict[str, str] = {}
+
+        self._icon_provider = QFileIconProvider()
+        self._icon_cache = {}
+        self.setIconSize(QSize(20, 20))
 
         self.setAcceptDrops(True)
         self.setDragDropMode(QListWidget.DragDropMode.DropOnly)
         self.setAlternatingRowColors(True)
 
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._show_context_menu)
+
         self.itemDoubleClicked.connect(self._open_file)
         self._set_default_style()
-        self._icon_provider = QFileIconProvider()
-        self._icon_cache = {}
-        self.setIconSize(QSize(20, 20))
-
 
     def _set_default_style(self):
         self.setStyleSheet("""
@@ -73,14 +86,60 @@ class FilesListWidget(QListWidget):
             }
         """)
 
+    # --- Работа с метаданными (_meta.json) ---
+
+    @property
+    def _meta_path(self) -> Path:
+        return self.storage_dir / self.META_FILENAME
+
+    def _load_meta(self) -> dict[str, str]:
+        if self._meta_path.exists():
+            try:
+                data = json.loads(self._meta_path.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return {str(k): str(v) for k, v in data.items() if v}
+            except Exception as e:
+                print(f"Ошибка чтения {self._meta_path}: {e}")
+        return {}
+
+    def _save_meta(self):
+        cleaned = {k: v.strip() for k, v in self._comments.items() if v and v.strip()}
+        self._comments = cleaned
+
+        if not cleaned:
+            if self._meta_path.exists():
+                try:
+                    self._meta_path.unlink()
+                except OSError:
+                    pass
+            return
+
+        self.storage_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self._meta_path.write_text(
+                json.dumps(cleaned, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception as e:
+            print(f"Ошибка записи {self._meta_path}: {e}")
     def set_storage_folder(self, folder_path: str | Path):
-        """Задаёт папку для хранения файлов и подгружает уже лежащие там файлы."""
+        """Задаёт папку для хранения файлов и подгружает файлы и комментарии."""
         self.storage_dir = Path(folder_path)
         self.clear()
+        self._comments = self._load_meta()
+
         if self.storage_dir.exists():
+            existing_names = set()
             for file_path in sorted(self.storage_dir.iterdir()):
-                if file_path.is_file():
+                if file_path.is_file() and file_path.name != self.META_FILENAME:
+                    existing_names.add(file_path.name)
                     self._add_item_to_ui(file_path.name, str(file_path))
+
+            stale_keys = [name for name in self._comments if name not in existing_names]
+            if stale_keys:
+                for key in stale_keys:
+                    del self._comments[key]
+                self._save_meta()
 
     def set_files(self, file_paths: list[str | Path]):
         """Отображает конкретный набор файлов."""
@@ -116,38 +175,225 @@ class FilesListWidget(QListWidget):
         if files:
             self.add_files(files)
 
+    def _get_file_icon(self, file_path: str):
+        ext = Path(file_path).suffix.lower()
+        if ext in ("", ".exe", ".lnk", ".ico"):
+            return self._icon_provider.icon(QFileInfo(file_path))
+        if ext not in self._icon_cache:
+            self._icon_cache[ext] = self._icon_provider.icon(QFileInfo(file_path))
+        return self._icon_cache[ext]
+
+    def _add_item_to_ui(self, file_name: str, file_path: str):
+        item = QListWidgetItem()
+        item.setIcon(self._get_file_icon(file_path))
+        item.setData(self.ROLE_FILE_PATH, file_path)
+        item.setData(self.ROLE_FILE_NAME, file_name)
+        self.addItem(item)
+        self._refresh_item_appearance(item)
+
+    def _refresh_item_appearance(self, item: QListWidgetItem):
+        """Обновляет текст, подсветку и подсказку элемента в зависимости от комментария."""
+        file_path = item.data(self.ROLE_FILE_PATH)
+        file_name = item.data(self.ROLE_FILE_NAME) or Path(file_path).name
+        comment = self._comments.get(file_name, "").strip()
+
+        if comment:
+            single_line = " ".join(comment.splitlines())
+            preview = single_line if len(single_line) <= 45 else single_line[:42] + "..."
+            item.setText(f"{file_name}   [💬 {preview}]")
+            item.setBackground(QColor("#fff8dc"))
+            item.setToolTip(
+                f"💬 Комментарий:\n{comment}\n\n"
+                f"────────────────────\n"
+                f"Двойной клик — открыть | ПКМ — изменить комментарий\n"
+                f"Файл: {file_path}"
+            )
+        else:
+            item.setText(file_name)
+            item.setData(Qt.ItemDataRole.BackgroundRole, None)
+            item.setToolTip(
+                f"Двойной клик — открыть | ПКМ — добавить комментарий\n"
+                f"Файл: {file_path}"
+            )
+    # --- Контекстное меню и работа с комментариями ---
+
+    def _show_context_menu(self, pos):
+        item = self.itemAt(pos)
+        if not item:
+            return
+
+        self.setCurrentItem(item)
+        file_name = item.data(self.ROLE_FILE_NAME)
+        has_comment = bool(self._comments.get(file_name, "").strip())
+
+        menu = QMenu(self)
+        bold_font = menu.font()
+        bold_font.setBold(True)
+
+        act_open = QAction("Открыть файл", self)
+        act_open.triggered.connect(lambda: self._open_file(item))
+        menu.addAction(act_open)
+
+        act_show_in_explorer = QAction("Показать в проводнике", self)
+        act_show_in_explorer.triggered.connect(lambda: self._show_in_explorer(item))
+        menu.addAction(act_show_in_explorer)
+
+        act_rename = QAction("Переименовать файл...", self)
+        act_rename.triggered.connect(lambda: self._rename_file(item))
+        menu.addAction(act_rename)
+
+        menu.addSeparator()
+
+        if has_comment:
+            act_edit_comment = QAction("Редактировать комментарий...", self)
+            act_edit_comment.setFont(bold_font)
+            act_edit_comment.triggered.connect(lambda: self._edit_comment(item))
+            menu.addAction(act_edit_comment)
+
+            act_del_comment = QAction("Удалить комментарий", self)
+            act_del_comment.setFont(bold_font)
+            act_del_comment.triggered.connect(lambda: self._delete_comment(item))
+            menu.addAction(act_del_comment)
+        else:
+            act_add_comment = QAction("Добавить комментарий...", self)
+            act_add_comment.setFont(bold_font)
+            act_add_comment.triggered.connect(lambda: self._edit_comment(item))
+            menu.addAction(act_add_comment)
+
+        menu.addSeparator()
+
+        act_remove = QAction("Удалить файл", self)
+        act_remove.triggered.connect(self.remove_selected_file)
+        menu.addAction(act_remove)
+
+        menu.exec(self.mapToGlobal(pos))
+
+
+
+    def _edit_comment(self, item: QListWidgetItem):
+        file_name = item.data(self.ROLE_FILE_NAME)
+        file_path = item.data(self.ROLE_FILE_PATH)
+        current_comment = self._comments.get(file_name, "")
+
+        text, ok = QInputDialog.getMultiLineText(
+            self,
+            "Комментарий к файлу",
+            f"Файл: {file_name}\nВведите описание или примечание:",
+            current_comment,
+        )
+        if not ok:
+            return
+
+        cleaned = text.strip()
+        if cleaned:
+            self._comments[file_name] = cleaned
+        else:
+            self._comments.pop(file_name, None)
+
+        self._save_meta()
+        self._refresh_item_appearance(item)
+        self.comment_changed.emit(file_path, cleaned)
+
+    def _delete_comment(self, item: QListWidgetItem):
+        file_name = item.data(self.ROLE_FILE_NAME)
+        file_path = item.data(self.ROLE_FILE_PATH)
+
+        if file_name in self._comments:
+            del self._comments[file_name]
+            self._save_meta()
+            self._refresh_item_appearance(item)
+            self.comment_changed.emit(file_path, "")
+
+    def _show_in_explorer(self, item: QListWidgetItem):
+        """Открывает папку в проводнике Windows и выделяет нужный файл."""
+        file_path = item.data(self.ROLE_FILE_PATH)
+        if not file_path or not os.path.exists(file_path):
+            QMessageBox.warning(self, "Файл не найден", f"Не удалось найти файл:\n{file_path}")
+            return
+
+        abs_path = os.path.abspath(file_path)
+        if os.name == "nt":
+            subprocess.Popen(["explorer", "/select,", abs_path])
+        else:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(abs_path).parent)))
+
+    def _rename_file(self, item: QListWidgetItem):
+        """Переименовывает файл на диске, обновляет иконку и переносит комментарий в _meta.json."""
+        old_path_str = item.data(self.ROLE_FILE_PATH)
+        old_name = item.data(self.ROLE_FILE_NAME)
+
+        if not old_path_str or not os.path.exists(old_path_str):
+            QMessageBox.warning(self, "Файл не найден", f"Не удалось найти файл:\n{old_path_str}")
+            return
+
+        old_path = Path(old_path_str)
+        new_raw_name, ok = QInputDialog.getText(
+            self,
+            "Переименование файла",
+            "Новое имя файла:",
+            text=old_name,
+        )
+        if not ok:
+            return
+
+        new_name = self._sanitize_filename(new_raw_name)
+        if not new_name or new_name == old_name:
+            return
+
+        # Если пользователь случайно стёр расширение — возвращаем исходное
+        if not Path(new_name).suffix and old_path.suffix:
+            new_name += old_path.suffix
+
+        new_path = old_path.parent / new_name
+        if new_path.exists():
+            QMessageBox.warning(self, "Ошибка", f"Файл с именем «{new_name}» уже существует в папке.")
+            return
+
+        try:
+            old_path.rename(new_path)
+        except OSError as e:
+            QMessageBox.warning(self, "Ошибка переименования", f"Не удалось переименовать файл:\n{e}")
+            return
+
+        # Переносим комментарий на новое имя файла в _meta.json
+        if old_name in self._comments:
+            self._comments[new_name] = self._comments.pop(old_name)
+            self._save_meta()
+
+        # Обновляем данные, иконку и внешний вид строки
+        new_path_str = str(new_path)
+        item.setData(self.ROLE_FILE_PATH, new_path_str)
+        item.setData(self.ROLE_FILE_NAME, new_name)
+        item.setIcon(self._get_file_icon(new_path_str))
+        self._refresh_item_appearance(item)
+
+
     def remove_selected_file(self):
-        """Удаляет выделенный в списке файл с диска и из виджета."""
+        """Удаляет выделенный в списке файл с диска, из виджета и из _meta.json."""
         item = self.currentItem()
         if not item:
             return
 
-        file_path = item.data(Qt.ItemDataRole.UserRole)
+        file_path = item.data(self.ROLE_FILE_PATH)
+        file_name = item.data(self.ROLE_FILE_NAME) or Path(file_path).name
+
         reply = QMessageBox.question(
             self,
             "Удаление файла",
-            f"Удалить файл «{item.text()}»?",
+            f"Удалить файл «{file_name}»?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if reply == QMessageBox.StandardButton.Yes:
             if file_path and os.path.exists(file_path):
                 os.remove(file_path)
+
+            if file_name in self._comments:
+                del self._comments[file_name]
+                self._save_meta()
+
             self.takeItem(self.row(item))
             self.file_removed.emit(file_path)
     
-    def _get_file_icon(self, file_path: str):
-        ext = Path(file_path).suffix.lower()
-        if ext not in self._icon_cache:
-            self._icon_cache[ext] = self._icon_provider.icon(QFileInfo(file_path))
-        return self._icon_cache[ext]
-    
-    def _add_item_to_ui(self, file_name: str, file_path: str):
-        item = QListWidgetItem(file_name)
-        item.setIcon(self._get_file_icon(file_path))
-        item.setData(Qt.ItemDataRole.UserRole, file_path)
-        item.setToolTip(f"Двойной клик — открыть\nDel — удалить\nФайл: {file_path}")
-        self.addItem(item)
-
     def _get_unique_path(self, folder: Path, filename: str) -> Path:
         candidate = folder / filename
         counter = 1
@@ -159,7 +405,7 @@ class FilesListWidget(QListWidget):
         return candidate
 
     def _open_file(self, item: QListWidgetItem):
-        file_path = item.data(Qt.ItemDataRole.UserRole)
+        file_path = item.data(self.ROLE_FILE_PATH)
         if file_path and os.path.exists(file_path):
             QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.abspath(file_path)))
         else:
@@ -185,12 +431,10 @@ class FilesListWidget(QListWidget):
             raw_url = qurl.toString()
             parsed = urlparse(raw_url)
 
-            # Извлекаем красивое русское имя для сохранения на диск
             raw_name = unquote(Path(parsed.path).name)
             safe_name = self._sanitize_filename(raw_name) or "downloaded_file"
             target_path = self._get_unique_path(temp_dir, safe_name)
 
-            # Нормализуем путь URL для HTTP-запроса (убираем пробелы и кириллицу без двойного кодирования)
             encoded_path = quote(unquote(parsed.path), safe="/:@!$&'()*+,;=-._~")
             encoded_query = quote(unquote(parsed.query), safe="=&?:@!$'()*+,;/-._~")
             safe_url = urlunparse(parsed._replace(path=encoded_path, query=encoded_query))
@@ -220,7 +464,6 @@ class FilesListWidget(QListWidget):
                 )
 
         return downloaded_paths
-
 
     def _extract_outlook_items(self, mime_data, temp_dir: Path) -> list[Path]:
         if not HAS_WIN32:
@@ -389,7 +632,14 @@ class FilesGroupBox(QGroupBox):
         self.lw_files.set_storage_folder(folder)
 
     def get_file_names(self) -> list[str]:
-        return [self.lw_files.item(i).text() for i in range(self.lw_files.count())]
+        return [
+            self.lw_files.item(i).data(FilesListWidget.ROLE_FILE_NAME)
+            for i in range(self.lw_files.count())
+        ]
+
+    def get_comments(self) -> dict[str, str]:
+        """Возвращает словарь {имя_файла: комментарий} для текущей папки."""
+        return dict(self.lw_files._comments)
 
     def count(self) -> int:
         return self.lw_files.count()
@@ -410,11 +660,18 @@ class FilesGroupBox(QGroupBox):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    box = FilesGroupBox(title="Тестовые документы:")
 
-    # Указываем папку (например, рядом со скриптом или тестовую папку сущности)
+    box = FilesGroupBox(title="Тестовые документы:")
+    box.resize(450, 320)
+
+    # Привязываем к тестовой папке рядом со скриптом
     base_dir = Path(__file__).resolve().parent / "test_attachments"
     box.bind_to_entity(base_dir, "cranes", 2)
+
+    # Для наглядности можно вывести в консоль изменения комментариев
+    box.lw_files.comment_changed.connect(
+        lambda path, text: print(f"Комментарий обновлён [{Path(path).name}]: {text!r}")
+    )
 
     box.show()
     sys.exit(app.exec())
