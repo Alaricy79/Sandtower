@@ -1,0 +1,23 @@
+{
+  "id": "enclosed_busbar",
+  "title": "Шинопровод в пластиковом корпусе",
+  "svg_file": "enclosed_busbar.svg",
+  "fields": [
+    {
+      "key": "dist_to_rail",
+      "label": "От оси рельса до оси шинопровода",
+      "x": 312,
+      "y": 38,
+      "default": 0,
+      "unit": "мм"
+    },
+    {
+      "key": "depth_bottom",
+      "label": "От головки рельса до низа шинопровода",
+      "x": 75,
+      "y": 218,
+      "default": 0,
+      "unit": "мм"
+    }
+  ]
+}

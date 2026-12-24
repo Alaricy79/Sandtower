@@ -1,0 +1,47 @@
+{
+  "id": "4_lines_angle",
+  "title": "Открытые троллеи из уголка (4 линии)",
+  "svg_file": "4_lines_angle.svg",
+  "fields": [
+    {
+      "key": "dist_to_rail",
+      "label": "От оси рельса до троллеев",
+      "x": 312,
+      "y": 38,
+      "default": 0,
+      "unit": "мм"
+    },
+    {
+      "key": "depth_first",
+      "label": "От головки рельса до 1-го троллея",
+      "x": 75,
+      "y": 160,
+      "default": 0,
+      "unit": "мм"
+    },
+    {
+      "key": "step_1_2",
+      "label": "Шаг 1–2",
+      "x": 75,
+      "y": 246,
+      "default": 0,
+      "unit": "мм"
+    },
+    {
+      "key": "step_2_3",
+      "label": "Шаг 2–3",
+      "x": 75,
+      "y": 298,
+      "default": 0,
+      "unit": "мм"
+    },
+    {
+      "key": "step_3_4",
+      "label": "Шаг 3–4",
+      "x": 75,
+      "y": 350,
+      "default": 0,
+      "unit": "мм"
+    }
+  ]
+}

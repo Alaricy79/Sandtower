@@ -1,0 +1,39 @@
+{
+  "id": "3_lines_angle",
+  "title": "Открытые троллеи из уголка (3 линии)",
+  "svg_file": "3_lines_angle.svg",
+  "fields": [
+    {
+      "key": "dist_to_rail",
+      "label": "От оси рельса до троллеев",
+      "x": 312,
+      "y": 38,
+      "default": 0,
+      "unit": "мм"
+    },
+    {
+      "key": "depth_first",
+      "label": "От головки рельса до 1-го троллея",
+      "x": 75,
+      "y": 178,
+      "default": 0,
+      "unit": "мм"
+    },
+    {
+      "key": "step_1_2",
+      "label": "Шаг 1–2",
+      "x": 75,
+      "y": 285,
+      "default": 0,
+      "unit": "мм"
+    },
+    {
+      "key": "step_2_3",
+      "label": "Шаг 2–3",
+      "x": 75,
+      "y": 345,
+      "default": 0,
+      "unit": "мм"
+    }
+  ]
+}
