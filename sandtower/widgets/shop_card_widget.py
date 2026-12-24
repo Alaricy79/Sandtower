@@ -8,7 +8,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
@@ -77,6 +77,15 @@ class ShopCardWidget(QWidget):
         self.ui.tw_shop_profile.setModel(self._profile_model)
         self.ui.tw_shop_profile.setEditTriggers(self.ui.tw_shop_profile.EditTrigger.NoEditTriggers)
 
+        # Пролёт: циклическая смена точности 1 -> 2 -> 3 по клику в поле ввода
+        self.ui.dsb_span.setRange(0.0, 200.0)
+        self.ui.dsb_span.setDecimals(1)
+        self.ui.dsb_span.setSingleStep(0.1)
+        self.ui.dsb_span.setToolTip("Повысить точность (клик по полю: 0.0 → 0.00 → 0.000)")
+        self.ui.dsb_span.lineEdit().setToolTip("Повысить точность (клик по полю: 0.0 → 0.00 → 0.000)")
+        self.ui.dsb_span.lineEdit().installEventFilter(self)
+
+
     def _load_dictionaries(self):
         """Заполняет выпадающие списки из config JSON."""
         self.ui.cb_rail_type.clear()
@@ -126,6 +135,18 @@ class ShopCardWidget(QWidget):
         self.ui.rb_site.setChecked(is_site)
         self.ui.rb_shop.setChecked(not is_site)
 
+        span_val = float(data.get("span") or 0.0)
+        # Определяем, сколько знаков после запятой реально у числа (от 1 до 3)
+        decimals = 1
+        for d in (1, 2, 3):
+            if round(span_val, d) == round(span_val, 3):
+                decimals = d
+                break
+        self.ui.dsb_span.setDecimals(decimals)
+        self.ui.dsb_span.setSingleStep(10 ** (-decimals))
+        self.ui.dsb_span.setValue(span_val)
+
+
         self.ui.dsb_span.setValue(float(data.get("span") or 0.0))
         self.ui.dsb_rail_lenght.setValue(float(data.get("rail_length") or 0.0))
         self.ui.dsb_rail_level.setValue(float(data.get("rail_level") or 0.0))
@@ -143,6 +164,22 @@ class ShopCardWidget(QWidget):
 
         self.ui.gb_shop_files.bind_to_entity(self.attachments_dir, "shops", shop_id)
         self._refresh_profile_tree()
+
+    def eventFilter(self, obj, event):
+        if obj is self.ui.dsb_span.lineEdit() and event.type() == QEvent.Type.MouseButtonRelease:
+            if event.button() == Qt.MouseButton.LeftButton:
+                self._cycle_span_decimals()
+        return super().eventFilter(obj, event)
+
+    def _cycle_span_decimals(self):
+        """Переключает точность пролёта по кругу: 1 -> 2 -> 3 -> 1 знаков после запятой."""
+        current = self.ui.dsb_span.decimals()
+        next_decimals = 1 if current >= 3 else current + 1
+        self.ui.dsb_span.setDecimals(next_decimals)
+        # Подстраиваем шаг стрелочек под текущую точность (0.1 / 0.01 / 0.001)
+        self.ui.dsb_span.setSingleStep(10 ** (-next_decimals))
+
+
 
     @staticmethod
     def _set_combo_text(combo, value: str):
@@ -241,6 +278,6 @@ class ShopCardWidget(QWidget):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    card = ShopCardWidget()
+    card = ShopCardWidget(shop_id=3)
     card.show()
     sys.exit(app.exec())
