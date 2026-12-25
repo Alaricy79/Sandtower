@@ -16,10 +16,11 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QGridLayout,
-    QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-    QLineEdit, QPushButton, QRadioButton, QSizePolicy,
-    QSpacerItem, QTreeView, QVBoxLayout, QWidget)
+    QGroupBox, QHBoxLayout, QLabel, QLineEdit,
+    QPushButton, QRadioButton, QSizePolicy, QSpacerItem,
+    QVBoxLayout, QWidget)
 
+from my_widgets.entity_profile_group_box import EntityProfileGroupBox
 from my_widgets.files_group_box import FilesGroupBox
 from my_widgets.trolley_scheme_group_box import TrolleySchemeGroupBox
 
@@ -215,15 +216,10 @@ class Ui_Shop_or_site_card_form(object):
 
         self.verticalLayout.addWidget(self.gb_climate)
 
-        self.gb_profile = QGroupBox(Shop_or_site_card_form)
+        self.gb_profile = EntityProfileGroupBox(Shop_or_site_card_form)
         self.gb_profile.setObjectName(u"gb_profile")
         self.gridLayout_3 = QGridLayout(self.gb_profile)
         self.gridLayout_3.setObjectName(u"gridLayout_3")
-        self.tw_shop_profile = QTreeView(self.gb_profile)
-        self.tw_shop_profile.setObjectName(u"tw_shop_profile")
-
-        self.gridLayout_3.addWidget(self.tw_shop_profile, 0, 0, 1, 1)
-
 
         self.verticalLayout.addWidget(self.gb_profile)
 

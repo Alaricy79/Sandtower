@@ -135,78 +135,83 @@ class ShopsRepository:
         with self._connect() as conn:
             conn.execute("DELETE FROM shops WHERE id = ?", (shop_id,))
 
-    def get_shop_profile_tree(self, shop_id: int) -> Dict[str, List[str]]:
-            """
-            Собирает данные для дерева 'Профиль' (Тендеры, Заказчики, Краны).
-            Безопасно проверяет структуру существующих таблиц и не падает, если схема отличается.
-            """
-            result = {"tenders": [], "customers": [], "cranes": []}
+    def get_shop_profile_tree(self, shop_id: int) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Собирает данные для дерева 'Профиль' (Тендеры, Заказчики, Краны)
+        в формате [{"id": int, "title": str}, ...].
+        """
+        result: Dict[str, List[Dict[str, Any]]] = {"tenders": [], "customers": [], "cranes": []}
 
-            def get_columns(conn: sqlite3.Connection, table_name: str) -> List[str]:
-                rows = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
-                return [r["name"] for r in rows]
+        def get_columns(conn: sqlite3.Connection, table_name: str) -> List[str]:
+            return [r["name"] for r in conn.execute(f"PRAGMA table_info({table_name})").fetchall()]
 
-            def find_shop_fk(cols: List[str]) -> Optional[str]:
-                for candidate in ("shop_id", "site_id", "workshop_id", "shop"):
-                    if candidate in cols:
-                        return candidate
-                return None
+        def find_shop_fk(cols: List[str]) -> Optional[str]:
+            for candidate in ("shop_id", "site_id", "workshop_id", "shop"):
+                if candidate in cols:
+                    return candidate
+            return None
 
-            with self._connect() as conn:
-                existing_tables = {
-                    row["name"]
-                    for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
-                }
+        with self._connect() as conn:
+            existing_tables = {
+                row["name"]
+                for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            }
 
-                try:
-                    if "tenders" in existing_tables:
-                        t_cols = get_columns(conn, "tenders")
-                        fk_col = find_shop_fk(t_cols)
-                        if fk_col:
-                            rows = conn.execute(
-                                f"SELECT * FROM tenders WHERE {fk_col} = ?", (shop_id,)
-                            ).fetchall()
-                            result["tenders"] = [
-                                str(dict(r).get("title") or dict(r).get("number") or f"Тендер #{r['id']}")
-                                for r in rows
-                            ]
-                        else:
-                            print(f"[ShopsRepository] В таблице tenders нет колонки связи с цехом. Колонки: {t_cols}")
+            try:
+                if "tenders" in existing_tables:
+                    t_cols = get_columns(conn, "tenders")
+                    fk_col = find_shop_fk(t_cols)
+                    if fk_col:
+                        rows = conn.execute(
+                            f"SELECT * FROM tenders WHERE {fk_col} = ?", (shop_id,)
+                        ).fetchall()
+                        result["tenders"] = [
+                            {
+                                "id": r["id"],
+                                "title": str(dict(r).get("title") or dict(r).get("number") or f"Тендер #{r['id']}"),
+                            }
+                            for r in rows
+                        ]
 
-                    if "customers" in existing_tables and "tenders" in existing_tables:
-                        t_cols = get_columns(conn, "tenders")
-                        fk_col = find_shop_fk(t_cols)
-                        if fk_col and "customer_id" in t_cols:
-                            rows = conn.execute(
-                                f"""
-                                SELECT DISTINCT c.* FROM customers c
-                                JOIN tenders t ON t.customer_id = c.id
-                                WHERE t.{fk_col} = ?
-                                """,
-                                (shop_id,),
-                            ).fetchall()
-                            result["customers"] = [
-                                str(dict(r).get("name") or f"Заказчик #{r['id']}") for r in rows
-                            ]
+                if "customers" in existing_tables and "tenders" in existing_tables:
+                    t_cols = get_columns(conn, "tenders")
+                    fk_col = find_shop_fk(t_cols)
+                    if fk_col and "customer_id" in t_cols:
+                        rows = conn.execute(
+                            f"""
+                            SELECT DISTINCT c.* FROM customers c
+                            JOIN tenders t ON t.customer_id = c.id
+                            WHERE t.{fk_col} = ?
+                            """,
+                            (shop_id,),
+                        ).fetchall()
+                        result["customers"] = [
+                            {
+                                "id": r["id"],
+                                "title": str(dict(r).get("name") or f"Заказчик #{r['id']}"),
+                            }
+                            for r in rows
+                        ]
 
-                    if "cranes" in existing_tables:
-                        c_cols = get_columns(conn, "cranes")
-                        fk_col = find_shop_fk(c_cols)
-                        if fk_col:
-                            rows = conn.execute(
-                                f"SELECT * FROM cranes WHERE {fk_col} = ?", (shop_id,)
-                            ).fetchall()
-                            result["cranes"] = [
-                                str(dict(r).get("name") or dict(r).get("model") or f"Кран #{r['id']}")
-                                for r in rows
-                            ]
-                        else:
-                            print(f"[ShopsRepository] В таблице cranes нет колонки связи с цехом. Колонки: {c_cols}")
+                if "cranes" in existing_tables:
+                    c_cols = get_columns(conn, "cranes")
+                    fk_col = find_shop_fk(c_cols)
+                    if fk_col:
+                        rows = conn.execute(
+                            f"SELECT * FROM cranes WHERE {fk_col} = ?", (shop_id,)
+                        ).fetchall()
+                        result["cranes"] = [
+                            {
+                                "id": r["id"],
+                                "title": str(dict(r).get("name") or dict(r).get("model") or f"Кран #{r['id']}"),
+                            }
+                            for r in rows
+                        ]
 
-                except sqlite3.OperationalError as exc:
-                    print(f"[ShopsRepository] Предупреждение при чтении профиля цеха: {exc}")
+            except sqlite3.OperationalError as exc:
+                print(f"[ShopsRepository] Предупреждение при чтении профиля цеха: {exc}")
 
-            return result
+        return result
 
     def list_shops(self) -> List[Dict[str, Any]]:
         """Возвращает список всех цехов и площадок для таблицы выбора."""

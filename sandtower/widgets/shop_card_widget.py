@@ -88,12 +88,6 @@ class ShopCardWidget(QWidget):
         self.ui.lb_span_precision.installEventFilter(self)
         self._apply_span_precision(1)
 
-        # Модель для дерева информационного профиля цеха
-        self._profile_model = QStandardItemModel(self)
-        self._profile_model.setHorizontalHeaderLabels(["Информационный профиль цеха"])
-        self.ui.tw_shop_profile.setModel(self._profile_model)
-        self.ui.tw_shop_profile.setEditTriggers(self.ui.tw_shop_profile.EditTrigger.NoEditTriggers)
-
     def _load_dictionaries(self):
         """Заполняет выпадающие списки из всех JSON-файлов в папке configs."""
         self.ui.cb_rail_type.clear()
@@ -184,7 +178,17 @@ class ShopCardWidget(QWidget):
             self.ui.gb_shop_feeding.set_data(feeding_data)
 
         self.ui.gb_shop_files.bind_to_entity(self.attachments_dir, "shops", shop_id)
-        self._refresh_profile_tree()
+
+        def _load_shop_branches(sid: int):
+            p = self.repo.get_shop_profile_tree(sid)
+            return [
+                ("tender", "Тендеры", p.get("tenders", [])),
+                ("customer", "Заказчики", p.get("customers", [])),
+                ("crane", "Краны", p.get("cranes", [])),
+            ]
+
+        self.ui.gb_profile.bind_profile("shop", shop_id, _load_shop_branches)
+
 
 
 

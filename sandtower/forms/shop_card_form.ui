@@ -319,15 +319,11 @@
       </widget>
      </item>
      <item>
-      <widget class="QGroupBox" name="gb_profile">
+      <widget class="EntityProfileGroupBox" name="gb_profile">
        <property name="title">
         <string>Профиль</string>
        </property>
-       <layout class="QGridLayout" name="gridLayout_3">
-        <item row="0" column="0">
-         <widget class="QTreeView" name="tw_shop_profile"/>
-        </item>
-       </layout>
+       <layout class="QGridLayout" name="gridLayout_3"/>
       </widget>
      </item>
     </layout>
@@ -372,6 +368,12 @@
    <class>TrolleySchemeGroupBox</class>
    <extends>QGroupBox</extends>
    <header>my_widgets.trolley_scheme_group_box</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>EntityProfileGroupBox</class>
+   <extends>QGroupBox</extends>
+   <header>my_widgets.entity_profile_group_box</header>
    <container>1</container>
   </customwidget>
  </customwidgets>
