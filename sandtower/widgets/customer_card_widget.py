@@ -84,6 +84,7 @@ class CustomerCardWidget(QWidget):
             self.ui.cb_ownership.addItem(ownership)
 
     def _connect_signals(self):
+        self.ui.gb_profile.link_requested.connect(self._on_profile_link_requested)
         self.ui.pb_save_customer.clicked.connect(self.save_customer)
         self.ui.pb_delete_customer.clicked.connect(self.delete_customer)
 
@@ -194,6 +195,30 @@ class CustomerCardWidget(QWidget):
         self._customer_id = None
         self.customer_deleted.emit(deleted_id)
         self.close()
+        
+    def _on_profile_link_requested(self, target_type: str):
+        if self._customer_id is None:
+            return
+        if target_type == "shop":
+            from database.shops_repo import ShopsRepository
+            from widgets.information_connections_widget import InformationConnectionsWidget
+
+            dlg = InformationConnectionsWidget(focus_type="shop", link_mode=True)
+            dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+
+            def on_linked(shop_id: int):
+                ShopsRepository(self.repo.db_path).link_customer(shop_id, self._customer_id)
+                self.ui.gb_profile.refresh()
+
+            dlg.shop_selected.connect(on_linked)
+            self._link_dialog = dlg
+            dlg.show()
+        else:
+            QMessageBox.information(
+                self,
+                "В разработке",
+                f"Привязка сущности «{target_type}» напрямую из профиля будет доступна после создания её карточки.",
+            )
 
 
 if __name__ == "__main__":

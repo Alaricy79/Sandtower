@@ -6,7 +6,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
 from database.customers_repo import CustomersRepository
@@ -28,6 +28,8 @@ class InformationConnectionsWidget(QWidget):
         parent: Optional[QWidget] = None,
         shops_repo: Optional[ShopsRepository] = None,
         customers_repo: Optional[CustomersRepository] = None,
+        focus_type: Optional[str] = None,
+        link_mode: bool = False,
     ):
         super().__init__(parent)
         self.ui = Ui_f_information_connections()
@@ -36,12 +38,22 @@ class InformationConnectionsWidget(QWidget):
         db_path = ROOT_DIR / "data" / "sandtower.db"
         self.shops_repo = shops_repo or ShopsRepository(db_path)
         self.customers_repo = customers_repo or CustomersRepository(db_path)
+        self._link_mode = link_mode
 
         self._selected_shop_id: Optional[int] = None
         self._selected_customer_id: Optional[int] = None
         self._open_cards: list[QWidget] = []
 
         self._connect_signals()
+
+        # Автоматически переключаемся на нужную вкладку, если вызвано из дерева профиля
+        tab_map = {
+            "shop": self.ui.t_real,
+            "customer": self.ui.t_legal,
+            "tender": self.ui.t_management,
+        }
+        if focus_type in tab_map:
+            self.ui.t_information_connections.setCurrentWidget(tab_map[focus_type])
 
     def _connect_signals(self):
         # Физические (Цеха / площадки)
@@ -80,7 +92,11 @@ class InformationConnectionsWidget(QWidget):
             self._selected_shop_id = chosen_id
             self.ui.pb_create_with_choosen_shop_or_site.setEnabled(True)
             self.shop_selected.emit(chosen_id)
-            self._open_shop_card(chosen_id)
+            if self._link_mode:
+                self.close()
+            else:
+                self._open_shop_card(chosen_id)
+
 
     def _on_create_shop(self):
         self._open_shop_card(None)
@@ -93,7 +109,11 @@ class InformationConnectionsWidget(QWidget):
             self._open_shop_card(new_id)
 
     def _open_shop_card(self, shop_id: Optional[int]):
+        if self._link_mode:
+            self.hide()
         card = ShopCardWidget(shop_id=shop_id, repo=self.shops_repo)
+        if self._link_mode:
+            card.setWindowModality(Qt.WindowModality.ApplicationModal)
         card.shop_saved.connect(self._on_shop_saved)
         self._open_cards.append(card)
         card.show()
@@ -102,6 +122,8 @@ class InformationConnectionsWidget(QWidget):
         self._selected_shop_id = shop_id
         self.ui.pb_create_with_choosen_shop_or_site.setEnabled(True)
         self.shop_selected.emit(shop_id)
+        if self._link_mode:
+            self.close()
 
     # ================= ЮРИДИЧЕСКИЕ ЛИЦА =================
 
@@ -126,7 +148,10 @@ class InformationConnectionsWidget(QWidget):
             self._selected_customer_id = chosen_id
             self.ui.pb_create_with_choosen_legal_entity.setEnabled(True)
             self.customer_selected.emit(chosen_id)
-            self._open_customer_card(chosen_id)
+            if self._link_mode:
+                self.close()
+            else:
+                self._open_customer_card(chosen_id)
 
     def _on_create_customer(self):
         self._open_customer_card(None)
@@ -139,7 +164,11 @@ class InformationConnectionsWidget(QWidget):
             self._open_customer_card(new_id)
 
     def _open_customer_card(self, customer_id: Optional[int]):
+        if self._link_mode:
+            self.hide()
         card = CustomerCardWidget(customer_id=customer_id, repo=self.customers_repo)
+        if self._link_mode:
+            card.setWindowModality(Qt.WindowModality.ApplicationModal)
         card.customer_saved.connect(self._on_customer_saved)
         self._open_cards.append(card)
         card.show()
@@ -148,6 +177,8 @@ class InformationConnectionsWidget(QWidget):
         self._selected_customer_id = customer_id
         self.ui.pb_create_with_choosen_legal_entity.setEnabled(True)
         self.customer_selected.emit(customer_id)
+        if self._link_mode:
+            self.close()
 
 
 if __name__ == "__main__":

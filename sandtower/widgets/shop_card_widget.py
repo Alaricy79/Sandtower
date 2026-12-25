@@ -58,6 +58,28 @@ class ShopCardWidget(QWidget):
             self._is_new_draft = False
             self.load_shop(shop_id)
 
+    def _on_profile_link_requested(self, target_type: str):
+        if self._shop_id is None:
+            return
+        if target_type == "customer":
+            from widgets.information_connections_widget import InformationConnectionsWidget
+            dlg = InformationConnectionsWidget(focus_type="customer", link_mode=True)
+            dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+
+            def on_linked(customer_id: int):
+                self.repo.link_customer(self._shop_id, customer_id)
+                self.ui.gb_profile.refresh()
+
+            dlg.customer_selected.connect(on_linked)
+            self._link_dialog = dlg
+            dlg.show()
+        else:
+            QMessageBox.information(
+                self,
+                "В разработке",
+                f"Привязка сущности «{target_type}» напрямую из профиля будет доступна после создания её карточки.",
+            )
+
     def _init_widgets(self):
         # Связываем виджет схемы троллей с виджетом файлов для переброса Drag & Drop со заглушки
         self.ui.gb_shop_feeding.set_drop_target(self.ui.gb_shop_files)
@@ -135,6 +157,7 @@ class ShopCardWidget(QWidget):
             self.ui.cb_current_type.addItem(str(current_type))
 
     def _connect_signals(self):
+        self.ui.gb_profile.link_requested.connect(self._on_profile_link_requested)
         self.ui.pb_save_shop.clicked.connect(self.save_shop)
         self.ui.pb_delete_shop.clicked.connect(self.delete_shop)
 
@@ -189,9 +212,6 @@ class ShopCardWidget(QWidget):
 
         self.ui.gb_profile.bind_profile("shop", shop_id, _load_shop_branches)
 
-
-
-
     def eventFilter(self, obj, event):
         if obj is self.ui.lb_span_precision and event.type() == QEvent.Type.MouseButtonRelease:
             if event.button() == Qt.MouseButton.LeftButton:
@@ -221,38 +241,6 @@ class ShopCardWidget(QWidget):
         else:
             combo.addItem(value)
             combo.setCurrentText(value)
-
-    def _refresh_profile_tree(self):
-        """Строит 3 основные ветки дерева: Тендеры, Заказчики, Краны."""
-        self._profile_model.removeRows(0, self._profile_model.rowCount())
-        if self._shop_id is None:
-            return
-
-        profile = self.repo.get_shop_profile_tree(self._shop_id)
-
-        branches = [
-            ("Тендеры", profile.get("tenders", [])),
-            ("Заказчики", profile.get("customers", [])),
-            ("Краны", profile.get("cranes", [])),
-        ]
-
-        for branch_title, items in branches:
-            root_item = QStandardItem(f"{branch_title} ({len(items)})")
-            font = root_item.font()
-            font.setBold(True)
-            root_item.setFont(font)
-
-            if items:
-                for text in items:
-                    root_item.appendRow(QStandardItem(text))
-            else:
-                empty_item = QStandardItem("— нет записей —")
-                empty_item.setForeground(Qt.GlobalColor.gray)
-                root_item.appendRow(empty_item)
-
-            self._profile_model.appendRow(root_item)
-
-        self.ui.tw_shop_profile.expandAll()
 
     def save_shop(self):
         """Собирает данные с формы и сохраняет запись в SQLite."""

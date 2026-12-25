@@ -14,7 +14,8 @@ class EntityProfileGroupBox(QGroupBox):
     По двойному клику на дочерний элемент открывает карточку соответствующей сущности.
     """
 
-    entity_activated = Signal(str, int)  # (entity_type, entity_id), например ("shop", 3)
+    entity_activated = Signal(str, int)  # двойной клик по конкретной записи -> (target_type, target_id)
+    link_requested = Signal(str)  # двойной клик по корневой ветке -> (target_type)
 
     # Общий реестр фабрик карточек: {"shop": callable(id), "customer": callable(id), ...}
     _card_openers: Dict[str, Callable[[int], Optional[QWidget]]] = {}
@@ -103,6 +104,10 @@ class EntityProfileGroupBox(QGroupBox):
             font = root_item.font()
             font.setBold(True)
             root_item.setFont(font)
+            # Сохраняем тип ветки для открытия диспетчера связей по двойному клику на заголовок
+            root_item.setData(target_type, Qt.ItemDataRole.UserRole)
+            root_item.setData(True, Qt.ItemDataRole.UserRole + 1)
+            root_item.setToolTip("Двойной клик — добавить или привязать запись")
 
             if items:
                 for entry in items:
@@ -128,6 +133,14 @@ class EntityProfileGroupBox(QGroupBox):
         if item is None:
             return
 
+        # 1. Если кликнули по корневому заголовку ветки ("Заказчики", "Цеха" и т.д.)
+        if item.data(Qt.ItemDataRole.UserRole + 1) is True:
+            branch_type = item.data(Qt.ItemDataRole.UserRole)
+            if branch_type:
+                self.link_requested.emit(str(branch_type))
+            return
+
+        # 2. Если кликнули по конкретному дочернему элементу
         payload = item.data(Qt.ItemDataRole.UserRole)
         if not payload or not isinstance(payload, tuple):
             return
@@ -158,3 +171,4 @@ class EntityProfileGroupBox(QGroupBox):
                 "Карточка в разработке",
                 f"Карточка для сущности «{target_type}» (ID: {target_id:06d}) ещё не реализована.",
             )
+
