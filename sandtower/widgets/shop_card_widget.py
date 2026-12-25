@@ -31,7 +31,7 @@ class ShopCardWidget(QWidget):
         parent: Optional[QWidget] = None,
         shop_id: Optional[int] = None,
         repo: Optional[ShopsRepository] = None,
-        config_path: str | Path = ROOT_DIR / "config" / "shop_config.json",
+        configs_dir: str | Path = ROOT_DIR / "configs",
         attachments_dir: str | Path = ROOT_DIR / "data" / "attachments",
     ):
         super().__init__(parent)
@@ -39,8 +39,9 @@ class ShopCardWidget(QWidget):
         self.ui.setupUi(self)
 
         self.repo = repo or ShopsRepository(ROOT_DIR / "data" / "sandtower.db")
-        self.config_path = Path(config_path)
+        self.configs_dir = Path(configs_dir)
         self.attachments_dir = Path(attachments_dir)
+
         self._shop_id: Optional[int] = None
         self._is_new_draft: bool = False
 
@@ -63,7 +64,6 @@ class ShopCardWidget(QWidget):
 
         # Настраиваем разумные диапазоны для геометрии
         self.ui.dsb_span.setRange(0.0, 200.0)
-        self.ui.dsb_span.setSingleStep(0.5)
 
         self.ui.dsb_rail_lenght.setRange(0.0, 5000.0)
         self.ui.dsb_rail_lenght.setSingleStep(1.0)
@@ -71,48 +71,74 @@ class ShopCardWidget(QWidget):
         self.ui.dsb_rail_level.setRange(-50.0, 150.0)
         self.ui.dsb_rail_level.setSingleStep(0.1)
 
+        # Индикатор-переключатель точности пролёта (lb_span_precision)
+        self.ui.lb_span_precision.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.ui.lb_span_precision.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.ui.lb_span_precision.setMinimumWidth(42)
+        self.ui.lb_span_precision.setStyleSheet("""
+            QLabel {
+                background-color: rgb(170, 0, 255);
+                color: #ffffff;
+                font-weight: 700;
+                border-radius: 3px;
+                padding: 2px 5px;
+            }
+        """)
+        self.ui.lb_span_precision.setToolTip("Повысить точность (клик: 0.0 → 0.00 → 0.000)")
+        self.ui.lb_span_precision.installEventFilter(self)
+        self._apply_span_precision(1)
+
         # Модель для дерева информационного профиля цеха
         self._profile_model = QStandardItemModel(self)
         self._profile_model.setHorizontalHeaderLabels(["Информационный профиль цеха"])
         self.ui.tw_shop_profile.setModel(self._profile_model)
         self.ui.tw_shop_profile.setEditTriggers(self.ui.tw_shop_profile.EditTrigger.NoEditTriggers)
 
-        # Пролёт: циклическая смена точности 1 -> 2 -> 3 по клику в поле ввода
-        self.ui.dsb_span.setRange(0.0, 200.0)
-        self.ui.dsb_span.setDecimals(1)
-        self.ui.dsb_span.setSingleStep(0.1)
-        self.ui.dsb_span.setToolTip("Повысить точность (клик по полю: 0.0 → 0.00 → 0.000)")
-        self.ui.dsb_span.lineEdit().setToolTip("Повысить точность (клик по полю: 0.0 → 0.00 → 0.000)")
-        self.ui.dsb_span.lineEdit().installEventFilter(self)
-
-
     def _load_dictionaries(self):
-        """Заполняет выпадающие списки из config JSON."""
+        """Заполняет выпадающие списки из всех JSON-файлов в папке configs."""
         self.ui.cb_rail_type.clear()
         self.ui.cb_clima_zone.clear()
         self.ui.cb_temperature_range.clear()
+        self.ui.cb_current_type.clear()
 
-        if not self.config_path.exists():
+        if not self.configs_dir.exists():
+            print(f"[ShopCardWidget] Папка конфигов не найдена: {self.configs_dir}")
             return
 
-        try:
-            cfg = json.loads(self.config_path.read_text(encoding="utf-8"))
-        except Exception as exc:
-            print(f"[ShopCardWidget] Ошибка чтения конфига {self.config_path}: {exc}")
-            return
+        json_files = (
+            [self.configs_dir]
+            if self.configs_dir.is_file()
+            else sorted(self.configs_dir.glob("*.json"))
+        )
 
-        rails_dict = cfg.get("rails", {})
+        merged_cfg: dict = {}
+        for jf in json_files:
+            try:
+                data = json.loads(jf.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    merged_cfg.update(data)
+            except Exception as exc:
+                print(f"[ShopCardWidget] Ошибка чтения конфига {jf}: {exc}")
+
+        # 1. Типы рельсов -> cb_rail_type
+        rails_dict = merged_cfg.get("rails", {})
         if isinstance(rails_dict, dict):
             for prefix, sizes in rails_dict.items():
                 sep = "" if prefix.endswith("-") else " "
                 for size in sizes:
                     self.ui.cb_rail_type.addItem(f"{prefix}{sep}{size}")
 
-        for climate in cfg.get("climate_types", []):
+        # 2. Климатическая зона -> cb_clima_zone
+        for climate in merged_cfg.get("climate_types", []):
             self.ui.cb_clima_zone.addItem(str(climate))
 
-        for temp_range in cfg.get("temperature_ranges", []):
+        # 3. Температурный диапазон -> cb_temperature_range
+        for temp_range in merged_cfg.get("temperature_ranges", []):
             self.ui.cb_temperature_range.addItem(str(temp_range))
+
+        # 4. Тип электричества -> cb_current_type
+        for current_type in merged_cfg.get("currents", []):
+            self.ui.cb_current_type.addItem(str(current_type))
 
     def _connect_signals(self):
         self.ui.pb_save_shop.clicked.connect(self.save_shop)
@@ -136,50 +162,50 @@ class ShopCardWidget(QWidget):
         self.ui.rb_shop.setChecked(not is_site)
 
         span_val = float(data.get("span") or 0.0)
-        # Определяем, сколько знаков после запятой реально у числа (от 1 до 3)
         decimals = 1
         for d in (1, 2, 3):
             if round(span_val, d) == round(span_val, 3):
                 decimals = d
                 break
-        self.ui.dsb_span.setDecimals(decimals)
-        self.ui.dsb_span.setSingleStep(10 ** (-decimals))
+        self._apply_span_precision(decimals)
         self.ui.dsb_span.setValue(span_val)
 
-
-        self.ui.dsb_span.setValue(float(data.get("span") or 0.0))
         self.ui.dsb_rail_lenght.setValue(float(data.get("rail_length") or 0.0))
         self.ui.dsb_rail_level.setValue(float(data.get("rail_level") or 0.0))
 
         self._set_combo_text(self.ui.cb_rail_type, data.get("rail_type", ""))
         self._set_combo_text(self.ui.cb_clima_zone, data.get("climate_zone", ""))
         self._set_combo_text(self.ui.cb_temperature_range, data.get("temperature_range", ""))
+        self._set_combo_text(self.ui.cb_current_type, data.get("current_type", ""))
 
-        scheme_id = data.get("feeding_scheme_id")
-        if scheme_id:
-            self.ui.gb_shop_feeding.set_data({
-                "scheme_id": scheme_id,
-                "params": data.get("feeding_params", {}),
-            })
+        # Загружаем схему троллей, ссылку на SVG и все размеры
+        feeding_data = data.get("feeding_data") or {}
+        if feeding_data.get("scheme_id") or feeding_data.get("svg_file"):
+            self.ui.gb_shop_feeding.set_data(feeding_data)
 
         self.ui.gb_shop_files.bind_to_entity(self.attachments_dir, "shops", shop_id)
         self._refresh_profile_tree()
 
+
+
     def eventFilter(self, obj, event):
-        if obj is self.ui.dsb_span.lineEdit() and event.type() == QEvent.Type.MouseButtonRelease:
+        if obj is self.ui.lb_span_precision and event.type() == QEvent.Type.MouseButtonRelease:
             if event.button() == Qt.MouseButton.LeftButton:
                 self._cycle_span_decimals()
+                return True
         return super().eventFilter(obj, event)
 
     def _cycle_span_decimals(self):
         """Переключает точность пролёта по кругу: 1 -> 2 -> 3 -> 1 знаков после запятой."""
         current = self.ui.dsb_span.decimals()
         next_decimals = 1 if current >= 3 else current + 1
-        self.ui.dsb_span.setDecimals(next_decimals)
-        # Подстраиваем шаг стрелочек под текущую точность (0.1 / 0.01 / 0.001)
-        self.ui.dsb_span.setSingleStep(10 ** (-next_decimals))
+        self._apply_span_precision(next_decimals)
 
-
+    def _apply_span_precision(self, decimals: int):
+        """Применяет выбранную точность к полю пролёта и обновляет текст индикатора."""
+        self.ui.dsb_span.setDecimals(decimals)
+        self.ui.dsb_span.setSingleStep(10 ** (-decimals))
+        self.ui.lb_span_precision.setText(f"0.{'0' * decimals}")
 
     @staticmethod
     def _set_combo_text(combo, value: str):
@@ -229,8 +255,6 @@ class ShopCardWidget(QWidget):
         if self._shop_id is None:
             return
 
-        feeding_data = self.ui.gb_shop_feeding.get_data()
-
         payload = {
             "name": self.ui.le_shop_name.text().strip() or f"Цех #{self._shop_id}",
             "is_site": self.ui.rb_site.isChecked(),
@@ -240,8 +264,8 @@ class ShopCardWidget(QWidget):
             "rail_type": self.ui.cb_rail_type.currentText(),
             "climate_zone": self.ui.cb_clima_zone.currentText(),
             "temperature_range": self.ui.cb_temperature_range.currentText(),
-            "feeding_scheme_id": feeding_data.get("scheme_id"),
-            "feeding_params": feeding_data.get("params", {}),
+            "current_type": self.ui.cb_current_type.currentText(),
+            "feeding_data": self.ui.gb_shop_feeding.get_data(),
             "files": self.ui.gb_shop_files.get_file_names(),
         }
 

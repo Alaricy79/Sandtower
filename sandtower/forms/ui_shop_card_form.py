@@ -27,9 +27,24 @@ class Ui_Shop_or_site_card_form(object):
     def setupUi(self, Shop_or_site_card_form):
         if not Shop_or_site_card_form.objectName():
             Shop_or_site_card_form.setObjectName(u"Shop_or_site_card_form")
-        Shop_or_site_card_form.resize(868, 703)
+        Shop_or_site_card_form.resize(1021, 703)
         self.gridLayout_5 = QGridLayout(Shop_or_site_card_form)
         self.gridLayout_5.setObjectName(u"gridLayout_5")
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.pb_save_shop = QPushButton(Shop_or_site_card_form)
+        self.pb_save_shop.setObjectName(u"pb_save_shop")
+
+        self.horizontalLayout.addWidget(self.pb_save_shop)
+
+        self.pb_delete_shop = QPushButton(Shop_or_site_card_form)
+        self.pb_delete_shop.setObjectName(u"pb_delete_shop")
+
+        self.horizontalLayout.addWidget(self.pb_delete_shop)
+
+
+        self.gridLayout_5.addLayout(self.horizontalLayout, 1, 0, 1, 2)
+
         self.verticalLayout = QVBoxLayout()
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.gb_description = QGroupBox(Shop_or_site_card_form)
@@ -99,41 +114,9 @@ class Ui_Shop_or_site_card_form(object):
 
         self.gridLayout_2.addWidget(self.dsb_rail_lenght, 1, 0, 1, 1)
 
-        self.dsb_span = QDoubleSpinBox(self.gb_geometry)
-        self.dsb_span.setObjectName(u"dsb_span")
-        sizePolicy.setHeightForWidth(self.dsb_span.sizePolicy().hasHeightForWidth())
-        self.dsb_span.setSizePolicy(sizePolicy)
-        self.dsb_span.setDecimals(1)
+        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.gridLayout_2.addWidget(self.dsb_span, 0, 0, 1, 1)
-
-        self.lb_rail_lenght_on_form = QLabel(self.gb_geometry)
-        self.lb_rail_lenght_on_form.setObjectName(u"lb_rail_lenght_on_form")
-        sizePolicy.setHeightForWidth(self.lb_rail_lenght_on_form.sizePolicy().hasHeightForWidth())
-        self.lb_rail_lenght_on_form.setSizePolicy(sizePolicy)
-
-        self.gridLayout_2.addWidget(self.lb_rail_lenght_on_form, 1, 1, 1, 1)
-
-        self.lb_rail_level_on_form = QLabel(self.gb_geometry)
-        self.lb_rail_level_on_form.setObjectName(u"lb_rail_level_on_form")
-        sizePolicy.setHeightForWidth(self.lb_rail_level_on_form.sizePolicy().hasHeightForWidth())
-        self.lb_rail_level_on_form.setSizePolicy(sizePolicy)
-
-        self.gridLayout_2.addWidget(self.lb_rail_level_on_form, 2, 1, 1, 1)
-
-        self.cb_rail_type = QComboBox(self.gb_geometry)
-        self.cb_rail_type.setObjectName(u"cb_rail_type")
-        sizePolicy.setHeightForWidth(self.cb_rail_type.sizePolicy().hasHeightForWidth())
-        self.cb_rail_type.setSizePolicy(sizePolicy)
-
-        self.gridLayout_2.addWidget(self.cb_rail_type, 3, 0, 1, 1)
-
-        self.lb_rail_type_on_form = QLabel(self.gb_geometry)
-        self.lb_rail_type_on_form.setObjectName(u"lb_rail_type_on_form")
-        sizePolicy.setHeightForWidth(self.lb_rail_type_on_form.sizePolicy().hasHeightForWidth())
-        self.lb_rail_type_on_form.setSizePolicy(sizePolicy)
-
-        self.gridLayout_2.addWidget(self.lb_rail_type_on_form, 3, 1, 1, 1)
+        self.gridLayout_2.addItem(self.horizontalSpacer, 0, 4, 1, 1)
 
         self.dsb_rail_level = QDoubleSpinBox(self.gb_geometry)
         self.dsb_rail_level.setObjectName(u"dsb_rail_level")
@@ -143,16 +126,54 @@ class Ui_Shop_or_site_card_form(object):
 
         self.gridLayout_2.addWidget(self.dsb_rail_level, 2, 0, 1, 1)
 
+        self.dsb_span = QDoubleSpinBox(self.gb_geometry)
+        self.dsb_span.setObjectName(u"dsb_span")
+        sizePolicy.setHeightForWidth(self.dsb_span.sizePolicy().hasHeightForWidth())
+        self.dsb_span.setSizePolicy(sizePolicy)
+        self.dsb_span.setDecimals(1)
+
+        self.gridLayout_2.addWidget(self.dsb_span, 0, 0, 1, 1)
+
+        self.lb_rail_type_on_form = QLabel(self.gb_geometry)
+        self.lb_rail_type_on_form.setObjectName(u"lb_rail_type_on_form")
+        sizePolicy.setHeightForWidth(self.lb_rail_type_on_form.sizePolicy().hasHeightForWidth())
+        self.lb_rail_type_on_form.setSizePolicy(sizePolicy)
+
+        self.gridLayout_2.addWidget(self.lb_rail_type_on_form, 3, 2, 1, 1)
+
+        self.cb_rail_type = QComboBox(self.gb_geometry)
+        self.cb_rail_type.setObjectName(u"cb_rail_type")
+        sizePolicy.setHeightForWidth(self.cb_rail_type.sizePolicy().hasHeightForWidth())
+        self.cb_rail_type.setSizePolicy(sizePolicy)
+
+        self.gridLayout_2.addWidget(self.cb_rail_type, 3, 0, 1, 1)
+
+        self.lb_rail_lenght_on_form = QLabel(self.gb_geometry)
+        self.lb_rail_lenght_on_form.setObjectName(u"lb_rail_lenght_on_form")
+        sizePolicy.setHeightForWidth(self.lb_rail_lenght_on_form.sizePolicy().hasHeightForWidth())
+        self.lb_rail_lenght_on_form.setSizePolicy(sizePolicy)
+
+        self.gridLayout_2.addWidget(self.lb_rail_lenght_on_form, 1, 2, 1, 1)
+
+        self.lb_rail_level_on_form = QLabel(self.gb_geometry)
+        self.lb_rail_level_on_form.setObjectName(u"lb_rail_level_on_form")
+        sizePolicy.setHeightForWidth(self.lb_rail_level_on_form.sizePolicy().hasHeightForWidth())
+        self.lb_rail_level_on_form.setSizePolicy(sizePolicy)
+
+        self.gridLayout_2.addWidget(self.lb_rail_level_on_form, 2, 2, 1, 1)
+
         self.lb_span_on_form = QLabel(self.gb_geometry)
         self.lb_span_on_form.setObjectName(u"lb_span_on_form")
         sizePolicy.setHeightForWidth(self.lb_span_on_form.sizePolicy().hasHeightForWidth())
         self.lb_span_on_form.setSizePolicy(sizePolicy)
 
-        self.gridLayout_2.addWidget(self.lb_span_on_form, 0, 1, 1, 1)
+        self.gridLayout_2.addWidget(self.lb_span_on_form, 0, 2, 1, 1)
 
-        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.lb_span_precision = QLabel(self.gb_geometry)
+        self.lb_span_precision.setObjectName(u"lb_span_precision")
+        self.lb_span_precision.setStyleSheet(u"background-color: rgb(170, 0, 255);")
 
-        self.gridLayout_2.addItem(self.horizontalSpacer, 0, 2, 1, 1)
+        self.gridLayout_2.addWidget(self.lb_span_precision, 0, 1, 1, 1)
 
 
         self.verticalLayout.addWidget(self.gb_geometry)
@@ -221,6 +242,11 @@ class Ui_Shop_or_site_card_form(object):
 
         self.verticalLayout_2.addWidget(self.gb_shop_feeding)
 
+        self.cb_current_type = QComboBox(Shop_or_site_card_form)
+        self.cb_current_type.setObjectName(u"cb_current_type")
+
+        self.verticalLayout_2.addWidget(self.cb_current_type)
+
         self.gb_shop_files = FilesGroupBox(Shop_or_site_card_form)
         self.gb_shop_files.setObjectName(u"gb_shop_files")
 
@@ -228,21 +254,6 @@ class Ui_Shop_or_site_card_form(object):
 
 
         self.gridLayout_5.addLayout(self.verticalLayout_2, 0, 1, 1, 1)
-
-        self.horizontalLayout = QHBoxLayout()
-        self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.pb_save_shop = QPushButton(Shop_or_site_card_form)
-        self.pb_save_shop.setObjectName(u"pb_save_shop")
-
-        self.horizontalLayout.addWidget(self.pb_save_shop)
-
-        self.pb_delete_shop = QPushButton(Shop_or_site_card_form)
-        self.pb_delete_shop.setObjectName(u"pb_delete_shop")
-
-        self.horizontalLayout.addWidget(self.pb_delete_shop)
-
-
-        self.gridLayout_5.addLayout(self.horizontalLayout, 1, 0, 1, 2)
 
         self.gridLayout_5.setColumnStretch(0, 1)
         self.gridLayout_5.setColumnStretch(1, 1)
@@ -254,6 +265,8 @@ class Ui_Shop_or_site_card_form(object):
 
     def retranslateUi(self, Shop_or_site_card_form):
         Shop_or_site_card_form.setWindowTitle(QCoreApplication.translate("Shop_or_site_card_form", u"\u041a\u0430\u0440\u0442\u043e\u0447\u043a\u0430 \u0446\u0435\u0445\u0430", None))
+        self.pb_save_shop.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c", None))
+        self.pb_delete_shop.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0423\u0434\u0430\u043b\u0438\u0442\u044c", None))
         self.gb_description.setTitle(QCoreApplication.translate("Shop_or_site_card_form", u"\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435", None))
         self.lb_id_on_form.setText(QCoreApplication.translate("Shop_or_site_card_form", u"ID:", None))
         self.lb_shop_id.setText(QCoreApplication.translate("Shop_or_site_card_form", u"000000", None))
@@ -261,17 +274,16 @@ class Ui_Shop_or_site_card_form(object):
         self.rb_shop.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0426\u0435\u0445", None))
         self.rb_site.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u041f\u043b\u043e\u0449\u0430\u0434\u043a\u0430", None))
         self.gb_geometry.setTitle(QCoreApplication.translate("Shop_or_site_card_form", u"\u0413\u0435\u043e\u043c\u0435\u0442\u0440\u0438\u044f", None))
+        self.lb_rail_type_on_form.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0422\u0438\u043f \u0440\u0435\u043b\u044c\u0441\u0430", None))
         self.lb_rail_lenght_on_form.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0414\u043b\u0438\u043d\u0430 \u043f\u0443\u0442\u0438, \u043c", None))
         self.lb_rail_level_on_form.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u041e\u0442\u043c\u0435\u0442\u0430\u043a\u0430 \u0433\u043e\u043b\u043e\u0432\u043a\u0438 \u0440\u0435\u043b\u044c\u0441\u0430, \u043c", None))
-        self.lb_rail_type_on_form.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0422\u0438\u043f \u0440\u0435\u043b\u044c\u0441\u0430", None))
         self.lb_span_on_form.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u041f\u0440\u043e\u043b\u0435\u0442, \u043c", None))
+        self.lb_span_precision.setText(QCoreApplication.translate("Shop_or_site_card_form", u"_", None))
         self.gb_climate.setTitle(QCoreApplication.translate("Shop_or_site_card_form", u"\u041a\u043b\u0438\u043c\u0430\u0442", None))
         self.lb_clima_zone_on_form.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u041a\u043b\u0438\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0430\u044f \u0437\u043e\u043d\u0430", None))
         self.lb_temerature_range_on_form.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u043d\u044b\u0439 \u0434\u0438\u043f\u0430\u0437\u043e\u043d", None))
         self.gb_profile.setTitle(QCoreApplication.translate("Shop_or_site_card_form", u"\u041f\u0440\u043e\u0444\u0438\u043b\u044c", None))
         self.gb_shop_feeding.setTitle(QCoreApplication.translate("Shop_or_site_card_form", u"\u041f\u0438\u0442\u0430\u043d\u0438\u0435", None))
         self.gb_shop_files.setTitle(QCoreApplication.translate("Shop_or_site_card_form", u"\u0424\u0430\u0439\u043b\u044b", None))
-        self.pb_save_shop.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c", None))
-        self.pb_delete_shop.setText(QCoreApplication.translate("Shop_or_site_card_form", u"\u0423\u0434\u0430\u043b\u0438\u0442\u044c", None))
     # retranslateUi
 

@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>868</width>
+    <width>1021</width>
     <height>703</height>
    </rect>
   </property>
@@ -14,6 +14,24 @@
    <string>Карточка цеха</string>
   </property>
   <layout class="QGridLayout" name="gridLayout_5" columnstretch="1,1">
+   <item row="1" column="0" colspan="2">
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QPushButton" name="pb_save_shop">
+       <property name="text">
+        <string>Сохранить</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pb_delete_shop">
+       <property name="text">
+        <string>Удалить</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
    <item row="0" column="0">
     <layout class="QVBoxLayout" name="verticalLayout">
      <item>
@@ -110,7 +128,7 @@
        <property name="title">
         <string>Геометрия</string>
        </property>
-       <layout class="QGridLayout" name="gridLayout_2">
+       <layout class="QGridLayout" name="gridLayout_2" columnstretch="0,0,0,0,0">
         <item row="1" column="0">
          <widget class="QDoubleSpinBox" name="dsb_rail_lenght">
           <property name="sizePolicy">
@@ -121,6 +139,32 @@
           </property>
           <property name="decimals">
            <number>0</number>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="4">
+         <spacer name="horizontalSpacer">
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item row="2" column="0">
+         <widget class="QDoubleSpinBox" name="dsb_rail_level">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="decimals">
+           <number>3</number>
           </property>
          </widget>
         </item>
@@ -137,8 +181,8 @@
           </property>
          </widget>
         </item>
-        <item row="1" column="1">
-         <widget class="QLabel" name="lb_rail_lenght_on_form">
+        <item row="3" column="2">
+         <widget class="QLabel" name="lb_rail_type_on_form">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -146,20 +190,7 @@
            </sizepolicy>
           </property>
           <property name="text">
-           <string>Длина пути, м</string>
-          </property>
-         </widget>
-        </item>
-        <item row="2" column="1">
-         <widget class="QLabel" name="lb_rail_level_on_form">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="text">
-           <string>Отметака головки рельса, м</string>
+           <string>Тип рельса</string>
           </property>
          </widget>
         </item>
@@ -173,8 +204,8 @@
           </property>
          </widget>
         </item>
-        <item row="3" column="1">
-         <widget class="QLabel" name="lb_rail_type_on_form">
+        <item row="1" column="2">
+         <widget class="QLabel" name="lb_rail_lenght_on_form">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -182,24 +213,24 @@
            </sizepolicy>
           </property>
           <property name="text">
-           <string>Тип рельса</string>
+           <string>Длина пути, м</string>
           </property>
          </widget>
         </item>
-        <item row="2" column="0">
-         <widget class="QDoubleSpinBox" name="dsb_rail_level">
+        <item row="2" column="2">
+         <widget class="QLabel" name="lb_rail_level_on_form">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
           </property>
-          <property name="decimals">
-           <number>3</number>
+          <property name="text">
+           <string>Отметака головки рельса, м</string>
           </property>
          </widget>
         </item>
-        <item row="0" column="1">
+        <item row="0" column="2">
          <widget class="QLabel" name="lb_span_on_form">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
@@ -212,18 +243,15 @@
           </property>
          </widget>
         </item>
-        <item row="0" column="2">
-         <spacer name="horizontalSpacer">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
+        <item row="0" column="1">
+         <widget class="QLabel" name="lb_span_precision">
+          <property name="styleSheet">
+           <string notr="true">background-color: rgb(170, 0, 255);</string>
           </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>40</width>
-            <height>20</height>
-           </size>
+          <property name="text">
+           <string>_</string>
           </property>
-         </spacer>
+         </widget>
         </item>
        </layout>
       </widget>
@@ -277,7 +305,7 @@
         <item row="0" column="2">
          <spacer name="horizontalSpacer_2">
           <property name="orientation">
-           <enum>Qt::Horizontal</enum>
+           <enum>Qt::Orientation::Horizontal</enum>
           </property>
           <property name="sizeHint" stdset="0">
            <size>
@@ -320,27 +348,12 @@
       </widget>
      </item>
      <item>
+      <widget class="QComboBox" name="cb_current_type"/>
+     </item>
+     <item>
       <widget class="FilesGroupBox" name="gb_shop_files">
        <property name="title">
         <string>Файлы</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item row="1" column="0" colspan="2">
-    <layout class="QHBoxLayout" name="horizontalLayout">
-     <item>
-      <widget class="QPushButton" name="pb_save_shop">
-       <property name="text">
-        <string>Сохранить</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pb_delete_shop">
-       <property name="text">
-        <string>Удалить</string>
        </property>
       </widget>
      </item>

@@ -370,8 +370,8 @@ class TrolleySchemeGroupBox(QGroupBox):
         if 0 <= index < len(self._templates) and index != self._current_index:
             self._select_index(index)
 
-    def _select_index(self, index: int):
-        if 0 <= self._current_index < len(self._templates):
+    def _select_index(self, index: int, save_current: bool = True):
+        if save_current and 0 <= self._current_index < len(self._templates):
             prev_tpl = self._templates[self._current_index]
             self._cached_values[prev_tpl.id] = self.canvas.get_values()
 
@@ -399,30 +399,34 @@ class TrolleySchemeGroupBox(QGroupBox):
             self.schemeDataChanged.emit(self.get_data())
 
     def get_data(self) -> Dict[str, Any]:
-        """Возвращает выбранную схему и все введенные размеры для сохранения в БД."""
+        """Возвращает ID схемы, имя SVG-файла и все введенные размеры для сохранения в БД."""
         if not (0 <= self._current_index < len(self._templates)):
-            return {"scheme_id": None, "params": {}}
+            return {"scheme_id": None, "svg_file": None, "params": {}}
 
         tpl = self._templates[self._current_index]
         return {
             "scheme_id": tpl.id,
+            "svg_file": tpl.svg_path.name,
             "params": self.canvas.get_values(),
         }
 
     def set_data(self, data: Optional[Dict[str, Any]]):
-        """Загружает сохраненную схему и значения размеров из БД цеха."""
-        if not data or not self._templates:
-            return
-
-        scheme_id = data.get("scheme_id")
-        params = data.get("params") or {}
-
-        for idx, tpl in enumerate(self._templates):
-            if tpl.id == scheme_id:
-                self._cached_values[tpl.id] = dict(params)
-                self._select_index(idx)
-                self.canvas.set_values(params)
+            """Загружает сохраненную схему и значения размеров из БД цеха."""
+            if not data or not self._templates:
                 return
+
+            scheme_id = data.get("scheme_id")
+            svg_file = data.get("svg_file")
+            params = data.get("params") or {}
+
+            for idx, tpl in enumerate(self._templates):
+                if (scheme_id and tpl.id == scheme_id) or (svg_file and tpl.svg_path.name == svg_file):
+                    # Приводим ключи и значения к нужному виду и кладем в кэш ДО переключения
+                    clean_params = {str(k): int(v) for k, v in params.items() if v is not None}
+                    self._cached_values[tpl.id] = clean_params
+                    self._select_index(idx, save_current=False)
+                    self.canvas.set_values(clean_params)
+                    return
 
 
 if __name__ == "__main__":

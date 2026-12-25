@@ -30,6 +30,7 @@ class ShopsRepository:
                     rail_type TEXT DEFAULT '',
                     climate_zone TEXT DEFAULT '',
                     temperature_range TEXT DEFAULT '',
+                    current_type TEXT DEFAULT '',
                     feeding_scheme_id TEXT DEFAULT '',
                     feeding_params_json TEXT DEFAULT '{}',
                     files_json TEXT DEFAULT '[]',
@@ -37,6 +38,10 @@ class ShopsRepository:
                     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            # Мягкая миграция: добавляем колонку current_type, если таблица была создана раньше
+            cols = {row["name"] for row in conn.execute("PRAGMA table_info(shops)").fetchall()}
+            if "current_type" not in cols:
+                conn.execute("ALTER TABLE shops ADD COLUMN current_type TEXT DEFAULT ''")
 
     def create_draft_shop(self) -> int:
         """Создаёт пустую запись цеха при открытии карточки по команде 'Создать' и возвращает новый ID."""
@@ -54,10 +59,27 @@ class ShopsRepository:
             if not row:
                 return None
             data = dict(row)
+
             try:
-                data["feeding_params"] = json.loads(data.get("feeding_params_json") or "{}")
+                raw_feeding = json.loads(data.get("feeding_params_json") or "{}")
             except json.JSONDecodeError:
-                data["feeding_params"] = {}
+                raw_feeding = {}
+
+            # Поддерживаем и полный формат {"scheme_id": ..., "svg_file": ..., "params": {...}},
+            # и плоский словарь параметров {"dist_to_rail": 500, ...}
+            if isinstance(raw_feeding, dict) and "params" in raw_feeding:
+                data["feeding_data"] = {
+                    "scheme_id": raw_feeding.get("scheme_id") or data.get("feeding_scheme_id"),
+                    "svg_file": raw_feeding.get("svg_file"),
+                    "params": raw_feeding.get("params") or {},
+                }
+            else:
+                data["feeding_data"] = {
+                    "scheme_id": data.get("feeding_scheme_id"),
+                    "svg_file": None,
+                    "params": raw_feeding if isinstance(raw_feeding, dict) else {},
+                }
+
             try:
                 data["files"] = json.loads(data.get("files_json") or "[]")
             except json.JSONDecodeError:
@@ -66,6 +88,12 @@ class ShopsRepository:
 
     def save_shop(self, shop_id: int, payload: Dict[str, Any]):
         """Обновляет все поля цеха в БД."""
+        feeding_data = payload.get("feeding_data") or {
+            "scheme_id": payload.get("feeding_scheme_id"),
+            "svg_file": payload.get("feeding_svg_file"),
+            "params": payload.get("feeding_params") or {},
+        }
+
         with self._connect() as conn:
             conn.execute(
                 """
@@ -78,6 +106,7 @@ class ShopsRepository:
                     rail_type = :rail_type,
                     climate_zone = :climate_zone,
                     temperature_range = :temperature_range,
+                    current_type = :current_type,
                     feeding_scheme_id = :feeding_scheme_id,
                     feeding_params_json = :feeding_params_json,
                     files_json = :files_json,
@@ -94,8 +123,9 @@ class ShopsRepository:
                     "rail_type": payload.get("rail_type", ""),
                     "climate_zone": payload.get("climate_zone", ""),
                     "temperature_range": payload.get("temperature_range", ""),
-                    "feeding_scheme_id": payload.get("feeding_scheme_id") or "",
-                    "feeding_params_json": json.dumps(payload.get("feeding_params") or {}, ensure_ascii=False),
+                    "current_type": payload.get("current_type", ""),
+                    "feeding_scheme_id": feeding_data.get("scheme_id") or "",
+                    "feeding_params_json": json.dumps(feeding_data, ensure_ascii=False),
                     "files_json": json.dumps(payload.get("files") or [], ensure_ascii=False),
                 },
             )
@@ -176,4 +206,53 @@ class ShopsRepository:
                 except sqlite3.OperationalError as exc:
                     print(f"[ShopsRepository] Предупреждение при чтении профиля цеха: {exc}")
 
-            return result    
+            return result
+
+    def list_shops(self) -> List[Dict[str, Any]]:
+        """Возвращает список всех цехов и площадок для таблицы выбора."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, name, is_site, span, rail_length, rail_type, climate_zone, current_type
+                FROM shops
+                ORDER BY id DESC
+                """
+            ).fetchall()
+            result = []
+            for r in rows:
+                item = dict(r)
+                item["kind"] = "Площадка" if item.get("is_site") else "Цех"
+                result.append(item)
+            return result
+
+    def clone_shop(self, source_shop_id: int) -> Optional[int]:
+        """Создаёт копию выбранного цеха (без чужих файлов) и возвращает ID новой записи."""
+        src = self.get_shop(source_shop_id)
+        if not src:
+            return None
+
+        with self._connect() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO shops (
+                    name, is_site, span, rail_length, rail_level,
+                    rail_type, climate_zone, temperature_range, current_type,
+                    feeding_scheme_id, feeding_params_json, files_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    f"{src['name']} (копия)",
+                    src.get("is_site", 0),
+                    src.get("span", 0.0),
+                    src.get("rail_length", 0.0),
+                    src.get("rail_level", 0.0),
+                    src.get("rail_type", ""),
+                    src.get("climate_zone", ""),
+                    src.get("temperature_range", ""),
+                    src.get("current_type", ""),
+                    src.get("feeding_scheme_id", ""),
+                    src.get("feeding_params_json", "{}"),
+                    "[]",
+                ),
+            )
+            return int(cur.lastrowid)
