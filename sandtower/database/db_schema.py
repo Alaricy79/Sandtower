@@ -107,6 +107,45 @@ def init_database(db_path: str | Path = DEFAULT_DB_PATH):
             "created_at": "TEXT DEFAULT ''",
             "updated_at": "TEXT DEFAULT ''",
         })
+        # Проверяем, не остался ли в старой таблице tenders чужой FOREIGN KEY или workshop_id NOT NULL
+        fk_list = conn.execute("PRAGMA foreign_key_list(tenders)").fetchall()
+        t_cols = {r["name"]: r for r in conn.execute("PRAGMA table_info(tenders)").fetchall()}
+        has_bad_fk = any(fk["table"] != "customers" for fk in fk_list)
+        has_old_workshop = "workshop_id" in t_cols and t_cols["workshop_id"]["notnull"]
+
+        if has_bad_fk or has_old_workshop:
+            conn.execute("PRAGMA foreign_keys = OFF;")
+            conn.execute("ALTER TABLE tenders RENAME TO tenders_old;")
+            conn.execute("""
+                CREATE TABLE tenders (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    customer_id INTEGER,
+                    number TEXT NOT NULL DEFAULT '',
+                    title TEXT NOT NULL DEFAULT '',
+                    tender_date TEXT DEFAULT '',
+                    status TEXT DEFAULT 'Новый',
+                    files_json TEXT DEFAULT '[]',
+                    created_at TEXT DEFAULT '',
+                    updated_at TEXT DEFAULT '',
+                    FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
+                )
+            """)
+            title_expr = "COALESCE(NULLIF(title, ''), name)" if "name" in t_cols else "title"
+            conn.execute(f"""
+                INSERT INTO tenders (id, customer_id, number, title, tender_date, status, files_json, created_at, updated_at)
+                SELECT id,
+                       CASE WHEN customer_id IN (SELECT id FROM customers) THEN customer_id ELSE NULL END,
+                       COALESCE(number, ''),
+                       COALESCE({title_expr}, ''),
+                       COALESCE(tender_date, ''),
+                       COALESCE(status, 'Новый'),
+                       COALESCE(files_json, '[]'),
+                       COALESCE(created_at, ''),
+                       COALESCE(updated_at, '')
+                FROM tenders_old
+            """)
+            conn.execute("DROP TABLE tenders_old;")
+            conn.execute("PRAGMA foreign_keys = ON;")
 
         # 5. Краны (Один-ко-Многим от Тендера + привязка к Цеху)
         conn.execute("""

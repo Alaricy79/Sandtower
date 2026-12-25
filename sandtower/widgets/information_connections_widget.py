@@ -11,10 +11,12 @@ from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
 from database.customers_repo import CustomersRepository
 from database.shops_repo import ShopsRepository
+from database.tenders_repo import TendersRepository
 from forms.ui_information_connections_form import Ui_f_information_connections
 from my_widgets.search_table_group_box import SearchTableGroupBox
 from widgets.customer_card_widget import CustomerCardWidget
 from widgets.shop_card_widget import ShopCardWidget
+from widgets.tender_card_widget import TenderCardWidget
 
 
 class InformationConnectionsWidget(QWidget):
@@ -22,12 +24,14 @@ class InformationConnectionsWidget(QWidget):
 
     shop_selected = Signal(int)
     customer_selected = Signal(int)
+    tender_selected = Signal(int)
 
     def __init__(
         self,
         parent: Optional[QWidget] = None,
         shops_repo: Optional[ShopsRepository] = None,
         customers_repo: Optional[CustomersRepository] = None,
+        tenders_repo: Optional[TendersRepository] = None,
         focus_type: Optional[str] = None,
         link_mode: bool = False,
     ):
@@ -38,10 +42,12 @@ class InformationConnectionsWidget(QWidget):
         db_path = ROOT_DIR / "data" / "sandtower.db"
         self.shops_repo = shops_repo or ShopsRepository(db_path)
         self.customers_repo = customers_repo or CustomersRepository(db_path)
+        self.tenders_repo = tenders_repo or TendersRepository(db_path)
         self._link_mode = link_mode
 
         self._selected_shop_id: Optional[int] = None
         self._selected_customer_id: Optional[int] = None
+        self._selected_tender_id: Optional[int] = None
         self._open_cards: list[QWidget] = []
 
         self._connect_signals()
@@ -65,6 +71,12 @@ class InformationConnectionsWidget(QWidget):
         self.ui.pb_choose_legal_entity.clicked.connect(self._on_choose_customer)
         self.ui.pb_create_legal_entity.clicked.connect(self._on_create_customer)
         self.ui.pb_create_with_choosen_legal_entity.clicked.connect(self._on_clone_customer)
+
+        # Организационные (Заявки и тендеры)
+        self.ui.pb_choose_tender.clicked.connect(self._on_choose_tender)
+        self.ui.pb_create_tender.clicked.connect(self._on_create_tender)
+        self.ui.pb_create_with_choosen_tender.clicked.connect(self._on_clone_tender)
+
 
     # ================= ЦЕХА И ПЛОЩАДКИ =================
 
@@ -179,6 +191,62 @@ class InformationConnectionsWidget(QWidget):
         self.customer_selected.emit(customer_id)
         if self._link_mode:
             self.close()
+    # ================= ТЕНДЕРЫ И ЗАЯВКИ =================
+
+    def _on_choose_tender(self):
+        tenders = self.tenders_repo.list_tenders()
+        if not tenders:
+            QMessageBox.information(self, "Список пуст", "В базе данных пока нет ни одного тендера или заявки.")
+            return
+
+        chosen_id = SearchTableGroupBox.choose(
+            parent=self,
+            title="Выбор тендера или заявки",
+            columns=[
+                ("id", "ID"),
+                ("tender_date", "Дата"),
+                ("title", "Наименование"),
+                ("customer_display", "Заказчик"),
+            ],
+            rows=tenders,
+        )
+
+        if chosen_id is not None:
+            self._selected_tender_id = chosen_id
+            self.ui.pb_create_with_choosen_tender.setEnabled(True)
+            self.tender_selected.emit(chosen_id)
+            if self._link_mode:
+                self.close()
+            else:
+                self._open_tender_card(chosen_id)
+
+    def _on_create_tender(self):
+        self._open_tender_card(None)
+
+    def _on_clone_tender(self):
+        if self._selected_tender_id is None:
+            return
+        new_id = self.tenders_repo.clone_tender(self._selected_tender_id)
+        if new_id is not None:
+            self._open_tender_card(new_id)
+
+    def _open_tender_card(self, tender_id: Optional[int]):
+        if self._link_mode:
+            self.hide()
+        card = TenderCardWidget(tender_id=tender_id, repo=self.tenders_repo)
+        if self._link_mode:
+            card.setWindowModality(Qt.WindowModality.ApplicationModal)
+        card.tender_saved.connect(self._on_tender_saved)
+        self._open_cards.append(card)
+        card.show()
+
+    def _on_tender_saved(self, tender_id: int):
+        self._selected_tender_id = tender_id
+        self.ui.pb_create_with_choosen_tender.setEnabled(True)
+        self.tender_selected.emit(tender_id)
+        if self._link_mode:
+            self.close()
+
 
 
 if __name__ == "__main__":

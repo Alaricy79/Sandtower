@@ -70,6 +70,13 @@ class EntityProfileGroupBox(QGroupBox):
                 return w
             self.register_card_opener("customer", open_customer)
 
+        if "tender" not in self._card_openers:
+            def open_tender(tender_id: int):
+                from widgets.tender_card_widget import TenderCardWidget
+                w = TenderCardWidget(tender_id=tender_id)
+                w.show()
+                return w
+            self.register_card_opener("tender", open_tender)
 
     # ================= ПРИВЯЗКА И ОБНОВЛЕНИЕ =================
 
