@@ -52,13 +52,11 @@ class EntityProfileGroupBox(QGroupBox):
         cls._card_openers[entity_type] = opener
 
     def _register_default_openers(self):
-        """Ленивая регистрация уже готовых карточек (Цеха и Заказчики) без циклических импортов."""
+        """Ленивая регистрация карточек без привязки к конкретному экземпляру профиля."""
         if "shop" not in self._card_openers:
             def open_shop(shop_id: int):
                 from widgets.shop_card_widget import ShopCardWidget
                 w = ShopCardWidget(shop_id=shop_id)
-                w.shop_saved.connect(lambda _: self.refresh())
-                w.shop_deleted.connect(lambda _: self.refresh())
                 w.show()
                 return w
             self.register_card_opener("shop", open_shop)
@@ -67,11 +65,10 @@ class EntityProfileGroupBox(QGroupBox):
             def open_customer(customer_id: int):
                 from widgets.customer_card_widget import CustomerCardWidget
                 w = CustomerCardWidget(customer_id=customer_id)
-                w.customer_saved.connect(lambda _: self.refresh())
-                w.customer_deleted.connect(lambda _: self.refresh())
                 w.show()
                 return w
             self.register_card_opener("customer", open_customer)
+
 
     # ================= ПРИВЯЗКА И ОБНОВЛЕНИЕ =================
 
@@ -145,6 +142,15 @@ class EntityProfileGroupBox(QGroupBox):
         if opener is not None:
             win = opener(int(target_id))
             if win is not None:
+                for sig_name in (
+                    "shop_saved", "shop_deleted",
+                    "customer_saved", "customer_deleted",
+                    "tender_saved", "tender_deleted",
+                    "crane_saved", "crane_deleted",
+                ):
+                    sig = getattr(win, sig_name, None)
+                    if sig is not None:
+                        sig.connect(lambda *_: self.refresh())
                 self._open_windows.append(win)
         else:
             QMessageBox.information(

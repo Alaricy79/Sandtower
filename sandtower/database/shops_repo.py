@@ -1,54 +1,33 @@
 import json
 import sqlite3
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+from database.db_schema import DEFAULT_DB_PATH, init_database
 
 
 class ShopsRepository:
     """Репозиторий для работы с таблицей цехов и площадок в SQLite."""
 
-    def __init__(self, db_path: str | Path = "data/sandtower.db"):
+    def __init__(self, db_path: str | Path = DEFAULT_DB_PATH):
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._init_tables()
+        init_database(self.db_path)
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON;")
         return conn
-
-    def _init_tables(self):
-        with self._connect() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS shops (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    name TEXT NOT NULL DEFAULT '',
-                    is_site INTEGER NOT NULL DEFAULT 0,
-                    span REAL DEFAULT 0.0,
-                    rail_length REAL DEFAULT 0.0,
-                    rail_level REAL DEFAULT 0.0,
-                    rail_type TEXT DEFAULT '',
-                    climate_zone TEXT DEFAULT '',
-                    temperature_range TEXT DEFAULT '',
-                    current_type TEXT DEFAULT '',
-                    feeding_scheme_id TEXT DEFAULT '',
-                    feeding_params_json TEXT DEFAULT '{}',
-                    files_json TEXT DEFAULT '[]',
-                    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            # Мягкая миграция: добавляем колонку current_type, если таблица была создана раньше
-            cols = {row["name"] for row in conn.execute("PRAGMA table_info(shops)").fetchall()}
-            if "current_type" not in cols:
-                conn.execute("ALTER TABLE shops ADD COLUMN current_type TEXT DEFAULT ''")
 
     def create_draft_shop(self) -> int:
         """Создаёт пустую запись цеха при открытии карточки по команде 'Создать' и возвращает новый ID."""
+        now_str = datetime.now().isoformat(timespec="seconds")
         with self._connect() as conn:
             cur = conn.execute(
-                "INSERT INTO shops (name, is_site) VALUES (?, ?)",
-                ("Новый цех", 0),
+                "INSERT INTO shops (name, is_site, created_at, updated_at) VALUES (?, ?, ?, ?)",
+                ("Новый цех", 0, now_str, now_str),
             )
             return int(cur.lastrowid)
 
@@ -65,8 +44,6 @@ class ShopsRepository:
             except json.JSONDecodeError:
                 raw_feeding = {}
 
-            # Поддерживаем и полный формат {"scheme_id": ..., "svg_file": ..., "params": {...}},
-            # и плоский словарь параметров {"dist_to_rail": 500, ...}
             if isinstance(raw_feeding, dict) and "params" in raw_feeding:
                 data["feeding_data"] = {
                     "scheme_id": raw_feeding.get("scheme_id") or data.get("feeding_scheme_id"),
@@ -93,6 +70,7 @@ class ShopsRepository:
             "svg_file": payload.get("feeding_svg_file"),
             "params": payload.get("feeding_params") or {},
         }
+        now_str = datetime.now().isoformat(timespec="seconds")
 
         with self._connect() as conn:
             conn.execute(
@@ -110,7 +88,7 @@ class ShopsRepository:
                     feeding_scheme_id = :feeding_scheme_id,
                     feeding_params_json = :feeding_params_json,
                     files_json = :files_json,
-                    updated_at = CURRENT_TIMESTAMP
+                    updated_at = :updated_at
                 WHERE id = :id
                 """,
                 {
@@ -127,6 +105,7 @@ class ShopsRepository:
                     "feeding_scheme_id": feeding_data.get("scheme_id") or "",
                     "feeding_params_json": json.dumps(feeding_data, ensure_ascii=False),
                     "files_json": json.dumps(payload.get("files") or [], ensure_ascii=False),
+                    "updated_at": now_str,
                 },
             )
 
@@ -134,84 +113,6 @@ class ShopsRepository:
         """Удаляет запись цеха из БД."""
         with self._connect() as conn:
             conn.execute("DELETE FROM shops WHERE id = ?", (shop_id,))
-
-    def get_shop_profile_tree(self, shop_id: int) -> Dict[str, List[Dict[str, Any]]]:
-        """
-        Собирает данные для дерева 'Профиль' (Тендеры, Заказчики, Краны)
-        в формате [{"id": int, "title": str}, ...].
-        """
-        result: Dict[str, List[Dict[str, Any]]] = {"tenders": [], "customers": [], "cranes": []}
-
-        def get_columns(conn: sqlite3.Connection, table_name: str) -> List[str]:
-            return [r["name"] for r in conn.execute(f"PRAGMA table_info({table_name})").fetchall()]
-
-        def find_shop_fk(cols: List[str]) -> Optional[str]:
-            for candidate in ("shop_id", "site_id", "workshop_id", "shop"):
-                if candidate in cols:
-                    return candidate
-            return None
-
-        with self._connect() as conn:
-            existing_tables = {
-                row["name"]
-                for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
-            }
-
-            try:
-                if "tenders" in existing_tables:
-                    t_cols = get_columns(conn, "tenders")
-                    fk_col = find_shop_fk(t_cols)
-                    if fk_col:
-                        rows = conn.execute(
-                            f"SELECT * FROM tenders WHERE {fk_col} = ?", (shop_id,)
-                        ).fetchall()
-                        result["tenders"] = [
-                            {
-                                "id": r["id"],
-                                "title": str(dict(r).get("title") or dict(r).get("number") or f"Тендер #{r['id']}"),
-                            }
-                            for r in rows
-                        ]
-
-                if "customers" in existing_tables and "tenders" in existing_tables:
-                    t_cols = get_columns(conn, "tenders")
-                    fk_col = find_shop_fk(t_cols)
-                    if fk_col and "customer_id" in t_cols:
-                        rows = conn.execute(
-                            f"""
-                            SELECT DISTINCT c.* FROM customers c
-                            JOIN tenders t ON t.customer_id = c.id
-                            WHERE t.{fk_col} = ?
-                            """,
-                            (shop_id,),
-                        ).fetchall()
-                        result["customers"] = [
-                            {
-                                "id": r["id"],
-                                "title": str(dict(r).get("name") or f"Заказчик #{r['id']}"),
-                            }
-                            for r in rows
-                        ]
-
-                if "cranes" in existing_tables:
-                    c_cols = get_columns(conn, "cranes")
-                    fk_col = find_shop_fk(c_cols)
-                    if fk_col:
-                        rows = conn.execute(
-                            f"SELECT * FROM cranes WHERE {fk_col} = ?", (shop_id,)
-                        ).fetchall()
-                        result["cranes"] = [
-                            {
-                                "id": r["id"],
-                                "title": str(dict(r).get("name") or dict(r).get("model") or f"Кран #{r['id']}"),
-                            }
-                            for r in rows
-                        ]
-
-            except sqlite3.OperationalError as exc:
-                print(f"[ShopsRepository] Предупреждение при чтении профиля цеха: {exc}")
-
-        return result
 
     def list_shops(self) -> List[Dict[str, Any]]:
         """Возвращает список всех цехов и площадок для таблицы выбора."""
@@ -236,14 +137,16 @@ class ShopsRepository:
         if not src:
             return None
 
+        now_str = datetime.now().isoformat(timespec="seconds")
         with self._connect() as conn:
             cur = conn.execute(
                 """
                 INSERT INTO shops (
                     name, is_site, span, rail_length, rail_level,
                     rail_type, climate_zone, temperature_range, current_type,
-                    feeding_scheme_id, feeding_params_json, files_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    feeding_scheme_id, feeding_params_json, files_json,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     f"{src['name']} (копия)",
@@ -258,6 +161,81 @@ class ShopsRepository:
                     src.get("feeding_scheme_id", ""),
                     src.get("feeding_params_json", "{}"),
                     "[]",
+                    now_str,
+                    now_str,
                 ),
             )
             return int(cur.lastrowid)
+
+    def link_customer(self, shop_id: int, customer_id: int):
+        """Связывает цех и заказчика (многие-ко-многим)."""
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR IGNORE INTO shop_customers (shop_id, customer_id) VALUES (?, ?)",
+                (shop_id, customer_id),
+            )
+
+    def get_shop_profile_tree(self, shop_id: int) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Возвращает дерево связей цеха:
+        - Заказчики (из shop_customers и через краны/тендеры)
+        - Тендеры (в которых участвуют краны этого цеха)
+        - Краны (установленные/разыгрываемые в этот цех)
+        """
+        result: Dict[str, List[Dict[str, Any]]] = {"tenders": [], "customers": [], "cranes": []}
+
+        with self._connect() as conn:
+            # 1. Краны в этом цехе
+            crane_rows = conn.execute(
+                "SELECT id, name, capacity FROM cranes WHERE shop_id = ? ORDER BY id DESC",
+                (shop_id,),
+            ).fetchall()
+            result["cranes"] = [
+                {
+                    "id": r["id"],
+                    "title": f"{r['name']} ({r['capacity']} т)" if r["capacity"] else (r["name"] or f"Кран #{r['id']}"),
+                }
+                for r in crane_rows
+            ]
+
+            # 2. Тендеры, в которых есть краны для этого цеха
+            tender_rows = conn.execute(
+                """
+                SELECT DISTINCT t.id, t.number, t.title
+                FROM tenders t
+                JOIN cranes cr ON cr.tender_id = t.id
+                WHERE cr.shop_id = ?
+                ORDER BY t.id DESC
+                """,
+                (shop_id,),
+            ).fetchall()
+            result["tenders"] = [
+                {
+                    "id": r["id"],
+                    "title": f"№{r['number']} — {r['title']}".strip(" №—") or f"Тендер #{r['id']}",
+                }
+                for r in tender_rows
+            ]
+
+            # 3. Заказчики (объединяем прямую связь M:N и заказчиков через тендеры кранов этого цеха)
+            cust_rows = conn.execute(
+                """
+                SELECT DISTINCT c.id, c.ownership, c.name
+                FROM customers c
+                LEFT JOIN shop_customers sc ON sc.customer_id = c.id
+                LEFT JOIN tenders t ON t.customer_id = c.id
+                LEFT JOIN cranes cr ON cr.tender_id = t.id
+                WHERE sc.shop_id = ? OR cr.shop_id = ?
+                ORDER BY c.name
+                """,
+                (shop_id, shop_id),
+            ).fetchall()
+            result["customers"] = [
+                {
+                    "id": r["id"],
+                    "title": f"{r['ownership']} «{r['name']}»".strip() if r["ownership"] else r["name"],
+                }
+                for r in cust_rows
+            ]
+
+        return result

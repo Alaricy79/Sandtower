@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 import sqlite3
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -25,16 +26,18 @@ class CustomersRepository:
                     name TEXT NOT NULL DEFAULT '',
                     ownership TEXT DEFAULT '',
                     files_json TEXT DEFAULT '[]',
-                    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+                    created_at TEXT DEFAULT '',
+                    updated_at TEXT DEFAULT ''
                 )
             """)
-            # Мягкая миграция на случай, если таблица customers уже существовала ранее
+            # Мягкая миграция недостающих колонок в существующей таблице customers
             cols = {row["name"] for row in conn.execute("PRAGMA table_info(customers)").fetchall()}
             if "ownership" not in cols:
                 conn.execute("ALTER TABLE customers ADD COLUMN ownership TEXT DEFAULT ''")
             if "files_json" not in cols:
                 conn.execute("ALTER TABLE customers ADD COLUMN files_json TEXT DEFAULT '[]'")
+            if "updated_at" not in cols:
+                conn.execute("ALTER TABLE customers ADD COLUMN updated_at TEXT DEFAULT ''")
 
     def create_draft_customer(self) -> int:
         """Создаёт черновик клиента при открытии пустой карточки и возвращает новый ID."""
@@ -60,6 +63,7 @@ class CustomersRepository:
 
     def save_customer(self, customer_id: int, payload: Dict[str, Any]):
         """Сохраняет изменения по клиенту в SQLite."""
+        now_str = datetime.now().isoformat(timespec="seconds")
         with self._connect() as conn:
             conn.execute(
                 """
@@ -67,7 +71,7 @@ class CustomersRepository:
                 SET name = :name,
                     ownership = :ownership,
                     files_json = :files_json,
-                    updated_at = CURRENT_TIMESTAMP
+                    updated_at = :updated_at
                 WHERE id = :id
                 """,
                 {
@@ -75,6 +79,7 @@ class CustomersRepository:
                     "name": payload.get("name", ""),
                     "ownership": payload.get("ownership", ""),
                     "files_json": json.dumps(payload.get("files") or [], ensure_ascii=False),
+                    "updated_at": now_str,
                 },
             )
 
@@ -106,107 +111,66 @@ class CustomersRepository:
 
     def get_customer_profile_tree(self, customer_id: int) -> Dict[str, List[Dict[str, Any]]]:
         """
-        Собирает данные для дерева 'Профиль' клиента (Краны, Тендеры, Цеха)
-        в формате [{"id": int, "title": str}, ...].
+        Возвращает дерево связей заказчика:
+        - Тендеры (все тендеры этого заказчика)
+        - Краны (все краны во всех тендерах этого заказчика)
+        - Цеха (из shop_customers и цеха, куда идут краны этого заказчика)
         """
         result: Dict[str, List[Dict[str, Any]]] = {"cranes": [], "tenders": [], "shops": []}
 
-        def get_columns(conn: sqlite3.Connection, table_name: str) -> List[str]:
-            return [r["name"] for r in conn.execute(f"PRAGMA table_info({table_name})").fetchall()]
-
-        def find_col(cols: List[str], candidates: tuple[str, ...]) -> Optional[str]:
-            for c in candidates:
-                if c in cols:
-                    return c
-            return None
-
         with self._connect() as conn:
-            existing_tables = {
-                row["name"]
-                for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
-            }
+            # 1. Тендеры заказчика
+            tender_rows = conn.execute(
+                "SELECT id, number, title FROM tenders WHERE customer_id = ? ORDER BY id DESC",
+                (customer_id,),
+            ).fetchall()
+            result["tenders"] = [
+                {
+                    "id": r["id"],
+                    "title": f"№{r['number']} — {r['title']}".strip(" №—") or f"Тендер #{r['id']}",
+                }
+                for r in tender_rows
+            ]
 
-            try:
-                t_shop_col = None
-                if "tenders" in existing_tables:
-                    t_cols = get_columns(conn, "tenders")
-                    cust_fk = find_col(t_cols, ("customer_id", "legal_entity_id", "client_id", "customer"))
-                    t_shop_col = find_col(t_cols, ("shop_id", "site_id", "workshop_id", "shop"))
-                    if cust_fk:
-                        rows = conn.execute(
-                            f"SELECT * FROM tenders WHERE {cust_fk} = ?", (customer_id,)
-                        ).fetchall()
-                        result["tenders"] = [
-                            {
-                                "id": r["id"],
-                                "title": str(dict(r).get("title") or dict(r).get("number") or f"Тендер #{r['id']}"),
-                            }
-                            for r in rows
-                        ]
+            # 2. Краны заказчика (через его тендеры)
+            crane_rows = conn.execute(
+                """
+                SELECT cr.id, cr.name, cr.capacity
+                FROM cranes cr
+                JOIN tenders t ON cr.tender_id = t.id
+                WHERE t.customer_id = ?
+                ORDER BY cr.id DESC
+                """,
+                (customer_id,),
+            ).fetchall()
+            result["cranes"] = [
+                {
+                    "id": r["id"],
+                    "title": f"{r['name']} ({r['capacity']} т)" if r["capacity"] else (r["name"] or f"Кран #{r['id']}"),
+                }
+                for r in crane_rows
+            ]
 
-                if "cranes" in existing_tables:
-                    c_cols = get_columns(conn, "cranes")
-                    c_cust_fk = find_col(c_cols, ("customer_id", "legal_entity_id", "client_id"))
-                    if c_cust_fk:
-                        rows = conn.execute(
-                            f"SELECT * FROM cranes WHERE {c_cust_fk} = ?", (customer_id,)
-                        ).fetchall()
-                        result["cranes"] = [
-                            {
-                                "id": r["id"],
-                                "title": str(dict(r).get("name") or dict(r).get("model") or f"Кран #{r['id']}"),
-                            }
-                            for r in rows
-                        ]
-                    elif "tenders" in existing_tables and "tender_id" in c_cols:
-                        t_cols = get_columns(conn, "tenders")
-                        cust_fk = find_col(t_cols, ("customer_id", "legal_entity_id", "client_id"))
-                        if cust_fk:
-                            rows = conn.execute(
-                                f"""
-                                SELECT DISTINCT cr.* FROM cranes cr
-                                JOIN tenders t ON cr.tender_id = t.id
-                                WHERE t.{cust_fk} = ?
-                                """,
-                                (customer_id,),
-                            ).fetchall()
-                            result["cranes"] = [
-                                {
-                                    "id": r["id"],
-                                    "title": str(dict(r).get("name") or dict(r).get("model") or f"Кран #{r['id']}"),
-                                }
-                                for r in rows
-                            ]
-
-                if "shops" in existing_tables:
-                    s_cols = get_columns(conn, "shops")
-                    s_cust_fk = find_col(s_cols, ("customer_id", "legal_entity_id", "client_id"))
-                    if s_cust_fk:
-                        rows = conn.execute(
-                            f"SELECT * FROM shops WHERE {s_cust_fk} = ?", (customer_id,)
-                        ).fetchall()
-                        result["shops"] = [
-                            {"id": r["id"], "title": str(dict(r).get("name") or f"Цех #{r['id']}")}
-                            for r in rows
-                        ]
-                    elif "tenders" in existing_tables and t_shop_col:
-                        t_cols = get_columns(conn, "tenders")
-                        cust_fk = find_col(t_cols, ("customer_id", "legal_entity_id", "client_id"))
-                        if cust_fk:
-                            rows = conn.execute(
-                                f"""
-                                SELECT DISTINCT s.* FROM shops s
-                                JOIN tenders t ON t.{t_shop_col} = s.id
-                                WHERE t.{cust_fk} = ?
-                                """,
-                                (customer_id,),
-                            ).fetchall()
-                            result["shops"] = [
-                                {"id": r["id"], "title": str(dict(r).get("name") or f"Цех #{r['id']}")}
-                                for r in rows
-                            ]
-
-            except sqlite3.OperationalError as exc:
-                print(f"[CustomersRepository] Предупреждение при чтении профиля клиента: {exc}")
+            # 3. Цеха заказчика (из связи M:N и через краны в его тендерах)
+            shop_rows = conn.execute(
+                """
+                SELECT DISTINCT s.id, s.name, s.is_site
+                FROM shops s
+                LEFT JOIN shop_customers sc ON sc.shop_id = s.id
+                LEFT JOIN cranes cr ON cr.shop_id = s.id
+                LEFT JOIN tenders t ON cr.tender_id = t.id
+                WHERE sc.customer_id = ? OR t.customer_id = ?
+                ORDER BY s.name
+                """,
+                (customer_id, customer_id),
+            ).fetchall()
+            result["shops"] = [
+                {
+                    "id": r["id"],
+                    "title": f"{'Площадка' if r['is_site'] else 'Цех'}: {r['name']}",
+                }
+                for r in shop_rows
+            ]
 
         return result
+
