@@ -74,25 +74,36 @@ class TenderCardWidget(QWidget):
             dlg = InformationConnectionsWidget(focus_type="customer", link_mode=True)
             dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
 
-            def on_linked(cust_id: int):
+            def on_cust_linked(cust_id: int):
                 self.repo.set_customer(self._tender_id, cust_id)
                 self.ui.gb_profile.refresh()
 
-            dlg.customer_selected.connect(on_linked)
+            dlg.customer_selected.connect(on_cust_linked)
             self._link_dialog = dlg
             dlg.show()
+
+        elif target_type == "shop":
+            from widgets.information_connections_widget import InformationConnectionsWidget
+
+            dlg = InformationConnectionsWidget(focus_type="shop", link_mode=True)
+            dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+
+            def on_shop_linked(shop_id: int):
+                self.repo.link_shop(self._tender_id, shop_id)
+                self.ui.gb_profile.refresh()
+
+            dlg.shop_selected.connect(on_shop_linked)
+            self._link_dialog = dlg
+            dlg.show()
+
         elif target_type == "crane":
             QMessageBox.information(
                 self,
                 "В разработке",
                 "Создание и привязка кранов к тендеру появится после реализации карточки крана.",
             )
-        elif target_type == "shop":
-            QMessageBox.information(
-                self,
-                "Связь через краны",
-                "Цеха подтягиваются в тендер автоматически из привязанных к нему кранов.",
-            )
+
+
 
     def load_tender(self, tender_id: int):
         """Загружает данные тендера из БД в форму и привязывает папку файлов."""

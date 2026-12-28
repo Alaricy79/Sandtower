@@ -181,6 +181,17 @@ def init_database(db_path: str | Path = DEFAULT_DB_PATH):
         conn.execute("CREATE INDEX IF NOT EXISTS idx_cranes_tender ON cranes(tender_id);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_cranes_shop ON cranes(shop_id);")
 
+                # Связь Многие-ко-Многим: Тендер <-> Цех
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS tender_shops (
+                tender_id INTEGER NOT NULL,
+                shop_id INTEGER NOT NULL,
+                PRIMARY KEY (tender_id, shop_id),
+                FOREIGN KEY (tender_id) REFERENCES tenders(id) ON DELETE CASCADE,
+                FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+            )
+        """)
+
 
 if __name__ == "__main__":
     init_database()

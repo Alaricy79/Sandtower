@@ -61,8 +61,10 @@ class ShopCardWidget(QWidget):
     def _on_profile_link_requested(self, target_type: str):
         if self._shop_id is None:
             return
+
         if target_type == "customer":
             from widgets.information_connections_widget import InformationConnectionsWidget
+
             dlg = InformationConnectionsWidget(focus_type="customer", link_mode=True)
             dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
 
@@ -73,12 +75,39 @@ class ShopCardWidget(QWidget):
             dlg.customer_selected.connect(on_linked)
             self._link_dialog = dlg
             dlg.show()
+
+        elif target_type == "tender":
+            from database.tenders_repo import TendersRepository
+            from widgets.information_connections_widget import InformationConnectionsWidget
+
+            dlg = InformationConnectionsWidget(focus_type="tender", link_mode=True)
+            dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+
+            def on_tender_linked(tender_id: int):
+                t_repo = TendersRepository(self.repo.db_path)
+                t_data = t_repo.get_tender(tender_id)
+                # Если у тендера есть заказчик — связываем его с текущим цехом
+                if t_data and t_data.get("customer_id"):
+                    self.repo.link_customer(self._shop_id, int(t_data["customer_id"]))
+                self.ui.gb_profile.refresh()
+                QMessageBox.information(
+                    self,
+                    "Тендер выбран",
+                    "Тендер выбран. Чтобы он отображался в ветке «Тендеры» этого цеха, "
+                    "привяжите к нему кран с указанием данного цеха.",
+                )
+
+            dlg.tender_selected.connect(on_tender_linked)
+            self._link_dialog = dlg
+            dlg.show()
+
         else:
             QMessageBox.information(
                 self,
                 "В разработке",
-                f"Привязка сущности «{target_type}» напрямую из профиля будет доступна после создания её карточки.",
+                f"Привязка сущности «{target_type}» напрямую из профиля будет доступна после создания карточки крана.",
             )
+
 
     def _init_widgets(self):
         # Связываем виджет схемы троллей с виджетом файлов для переброса Drag & Drop со заглушки

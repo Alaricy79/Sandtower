@@ -258,16 +258,17 @@ class TendersRepository:
                 for r in crane_rows
             ]
 
-            # 3. Цеха (через краны, привязанные к этому тендеру)
+            # 3. Цеха (привязанные напрямую к тендеру и/или через краны)
             shop_rows = conn.execute(
                 """
                 SELECT DISTINCT s.id, s.name, s.is_site
                 FROM shops s
-                JOIN cranes cr ON cr.shop_id = s.id
-                WHERE cr.tender_id = ?
+                LEFT JOIN tender_shops ts ON ts.shop_id = s.id
+                LEFT JOIN cranes cr ON cr.shop_id = s.id
+                WHERE ts.tender_id = ? OR cr.tender_id = ?
                 ORDER BY s.name
                 """,
-                (tender_id,),
+                (tender_id, tender_id),
             ).fetchall()
             result["shops"] = [
                 {
@@ -276,5 +277,18 @@ class TendersRepository:
                 }
                 for r in shop_rows
             ]
-
         return result
+
+    def link_shop(self, tender_id: int, shop_id: int):
+        """Привязывает цех к тендеру (и автоматически связывает цех с заказчиком тендера)."""
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR IGNORE INTO tender_shops (tender_id, shop_id) VALUES (?, ?)",
+                (tender_id, shop_id),
+            )
+            row = conn.execute("SELECT customer_id FROM tenders WHERE id = ?", (tender_id,)).fetchone()
+            if row and row["customer_id"]:
+                conn.execute(
+                    "INSERT OR IGNORE INTO shop_customers (shop_id, customer_id) VALUES (?, ?)",
+                    (shop_id, int(row["customer_id"])),
+                )

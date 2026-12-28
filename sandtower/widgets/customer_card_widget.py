@@ -195,10 +195,11 @@ class CustomerCardWidget(QWidget):
         self._customer_id = None
         self.customer_deleted.emit(deleted_id)
         self.close()
-        
+
     def _on_profile_link_requested(self, target_type: str):
         if self._customer_id is None:
             return
+
         if target_type == "shop":
             from database.shops_repo import ShopsRepository
             from widgets.information_connections_widget import InformationConnectionsWidget
@@ -206,19 +207,36 @@ class CustomerCardWidget(QWidget):
             dlg = InformationConnectionsWidget(focus_type="shop", link_mode=True)
             dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
 
-            def on_linked(shop_id: int):
+            def on_shop_linked(shop_id: int):
                 ShopsRepository(self.repo.db_path).link_customer(shop_id, self._customer_id)
                 self.ui.gb_profile.refresh()
 
-            dlg.shop_selected.connect(on_linked)
+            dlg.shop_selected.connect(on_shop_linked)
             self._link_dialog = dlg
             dlg.show()
+
+        elif target_type == "tender":
+            from database.tenders_repo import TendersRepository
+            from widgets.information_connections_widget import InformationConnectionsWidget
+
+            dlg = InformationConnectionsWidget(focus_type="tender", link_mode=True)
+            dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+
+            def on_tender_linked(tender_id: int):
+                TendersRepository(self.repo.db_path).set_customer(tender_id, self._customer_id)
+                self.ui.gb_profile.refresh()
+
+            dlg.tender_selected.connect(on_tender_linked)
+            self._link_dialog = dlg
+            dlg.show()
+
         else:
             QMessageBox.information(
                 self,
                 "В разработке",
-                f"Привязка сущности «{target_type}» напрямую из профиля будет доступна после создания её карточки.",
+                f"Привязка сущности «{target_type}» напрямую из профиля будет доступна после создания карточки крана.",
             )
+
 
 
 if __name__ == "__main__":
