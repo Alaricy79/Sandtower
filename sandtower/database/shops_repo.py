@@ -178,8 +178,8 @@ class ShopsRepository:
     def get_shop_profile_tree(self, shop_id: int) -> Dict[str, List[Dict[str, Any]]]:
         """
         Возвращает дерево связей цеха:
-        - Заказчики (из shop_customers и через краны/тендеры)
-        - Тендеры (в которых участвуют краны этого цеха)
+        - Заказчики (из shop_customers и через тендеры/краны этого цеха)
+        - Тендеры (привязанные к цеху в tender_shops и/или через краны)
         - Краны (установленные/разыгрываемые в этот цех)
         """
         result: Dict[str, List[Dict[str, Any]]] = {"tenders": [], "customers": [], "cranes": []}
@@ -198,16 +198,20 @@ class ShopsRepository:
                 for r in crane_rows
             ]
 
-            # 2. Тендеры, в которых есть краны для этого цеха
+            # 2. Тендеры (из прямой привязки tender_shops и/или через краны)
+            t_cols = {r["name"] for r in conn.execute("PRAGMA table_info(tenders)").fetchall()}
+            title_sql = "COALESCE(NULLIF(t.title, ''), t.name)" if "name" in t_cols else "t.title"
+
             tender_rows = conn.execute(
-                """
-                SELECT DISTINCT t.id, t.number, t.title
+                f"""
+                SELECT DISTINCT t.id, t.number, {title_sql} AS title
                 FROM tenders t
-                JOIN cranes cr ON cr.tender_id = t.id
-                WHERE cr.shop_id = ?
+                LEFT JOIN tender_shops ts ON ts.tender_id = t.id
+                LEFT JOIN cranes cr ON cr.tender_id = t.id
+                WHERE ts.shop_id = ? OR cr.shop_id = ?
                 ORDER BY t.id DESC
                 """,
-                (shop_id,),
+                (shop_id, shop_id),
             ).fetchall()
             result["tenders"] = [
                 {
@@ -217,15 +221,15 @@ class ShopsRepository:
                 for r in tender_rows
             ]
 
-            # 3. Заказчики (объединяем прямую связь M:N и заказчиков через тендеры кранов этого цеха)
+            # 3. Заказчики (только те, у которых есть активные тендеры или краны на этот цех)
             cust_rows = conn.execute(
                 """
                 SELECT DISTINCT c.id, c.ownership, c.name
                 FROM customers c
-                LEFT JOIN shop_customers sc ON sc.customer_id = c.id
-                LEFT JOIN tenders t ON t.customer_id = c.id
+                JOIN tenders t ON t.customer_id = c.id
+                LEFT JOIN tender_shops ts ON ts.tender_id = t.id
                 LEFT JOIN cranes cr ON cr.tender_id = t.id
-                WHERE sc.shop_id = ? OR cr.shop_id = ?
+                WHERE ts.shop_id = ? OR cr.shop_id = ?
                 ORDER BY c.name
                 """,
                 (shop_id, shop_id),

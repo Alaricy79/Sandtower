@@ -80,26 +80,28 @@ class ShopCardWidget(QWidget):
             from database.tenders_repo import TendersRepository
             from widgets.information_connections_widget import InformationConnectionsWidget
 
-            dlg = InformationConnectionsWidget(focus_type="tender", link_mode=True)
+            # Если у цеха уже есть привязанный заказчик — передаём его по умолчанию в новый тендер
+            profile = self.repo.get_shop_profile_tree(self._shop_id)
+            customers = profile.get("customers", [])
+            default_cust_id = int(customers[0]["id"]) if len(customers) == 1 else None
+
+            dlg = InformationConnectionsWidget(
+                focus_type="tender",
+                link_mode=True,
+                default_customer_id=default_cust_id,
+            )
             dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
 
             def on_tender_linked(tender_id: int):
                 t_repo = TendersRepository(self.repo.db_path)
-                t_data = t_repo.get_tender(tender_id)
-                # Если у тендера есть заказчик — связываем его с текущим цехом
-                if t_data and t_data.get("customer_id"):
-                    self.repo.link_customer(self._shop_id, int(t_data["customer_id"]))
+                # Привязываем тендер напрямую к текущему цеху в tender_shops
+                t_repo.link_shop(tender_id, self._shop_id)
                 self.ui.gb_profile.refresh()
-                QMessageBox.information(
-                    self,
-                    "Тендер выбран",
-                    "Тендер выбран. Чтобы он отображался в ветке «Тендеры» этого цеха, "
-                    "привяжите к нему кран с указанием данного цеха.",
-                )
 
             dlg.tender_selected.connect(on_tender_linked)
             self._link_dialog = dlg
             dlg.show()
+
 
         else:
             QMessageBox.information(

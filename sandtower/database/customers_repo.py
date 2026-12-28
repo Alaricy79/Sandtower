@@ -151,18 +151,18 @@ class CustomersRepository:
                 for r in crane_rows
             ]
 
-            # 3. Цеха заказчика (из связи M:N и через краны в его тендерах)
+            # 3. Цеха заказчика (только те, по которым у этого заказчика есть тендеры или краны)
             shop_rows = conn.execute(
                 """
                 SELECT DISTINCT s.id, s.name, s.is_site
                 FROM shops s
-                LEFT JOIN shop_customers sc ON sc.shop_id = s.id
+                LEFT JOIN tender_shops ts ON ts.shop_id = s.id
                 LEFT JOIN cranes cr ON cr.shop_id = s.id
-                LEFT JOIN tenders t ON cr.tender_id = t.id
-                WHERE sc.customer_id = ? OR t.customer_id = ?
+                JOIN tenders t ON t.id = COALESCE(ts.tender_id, cr.tender_id)
+                WHERE t.customer_id = ?
                 ORDER BY s.name
                 """,
-                (customer_id, customer_id),
+                (customer_id,),
             ).fetchall()
             result["shops"] = [
                 {
@@ -173,4 +173,3 @@ class CustomersRepository:
             ]
 
         return result
-

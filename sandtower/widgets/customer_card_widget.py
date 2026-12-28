@@ -14,9 +14,26 @@ from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
 from database.customers_repo import CustomersRepository
 from forms.ui_customer_card_form import Ui_customer_card_form
+import shutil
+
+ATT_DIR = ROOT_DIR / "data" / "attachments"
 
 
 DEFAULT_OWNERSHIPS = ["ООО", "АО", "ПАО", "ИП", "ФГУП", "МУП", "ЗАО", "НКО"]
+
+
+def _delete_entity_record(self, entity_folder: str, repo_delete_fn, record_id: int) -> bool:
+    """Удаляет запись из БД и папку с её файлами."""
+    try:
+        repo_delete_fn(record_id)
+        files_dir = ROOT_DIR / "data" / "attachments" / entity_folder / str(record_id)
+        if files_dir.exists():
+            shutil.rmtree(files_dir, ignore_errors=True)
+        return True
+    except Exception as exc:
+        QMessageBox.warning(self, "Ошибка удаления", f"Не удалось удалить запись:\n{exc}")
+        return False
+
 
 
 class CustomerCardWidget(QWidget):
@@ -219,7 +236,11 @@ class CustomerCardWidget(QWidget):
             from database.tenders_repo import TendersRepository
             from widgets.information_connections_widget import InformationConnectionsWidget
 
-            dlg = InformationConnectionsWidget(focus_type="tender", link_mode=True)
+            dlg = InformationConnectionsWidget(
+                focus_type="tender",
+                link_mode=True,
+                default_customer_id=self._customer_id,
+            )
             dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
 
             def on_tender_linked(tender_id: int):
@@ -229,6 +250,7 @@ class CustomerCardWidget(QWidget):
             dlg.tender_selected.connect(on_tender_linked)
             self._link_dialog = dlg
             dlg.show()
+
 
         else:
             QMessageBox.information(

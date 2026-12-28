@@ -1,3 +1,4 @@
+import shutil
 import sys
 from pathlib import Path
 from typing import Optional
@@ -18,7 +19,6 @@ from widgets.customer_card_widget import CustomerCardWidget
 from widgets.shop_card_widget import ShopCardWidget
 from widgets.tender_card_widget import TenderCardWidget
 
-
 class InformationConnectionsWidget(QWidget):
     """Диспетчер выбора и создания связанных сущностей (Цеха, Юр. лица, Тендеры)."""
 
@@ -34,6 +34,7 @@ class InformationConnectionsWidget(QWidget):
         tenders_repo: Optional[TendersRepository] = None,
         focus_type: Optional[str] = None,
         link_mode: bool = False,
+        default_customer_id: Optional[int] = None,
     ):
         super().__init__(parent)
         self.ui = Ui_f_information_connections()
@@ -43,7 +44,9 @@ class InformationConnectionsWidget(QWidget):
         self.shops_repo = shops_repo or ShopsRepository(db_path)
         self.customers_repo = customers_repo or CustomersRepository(db_path)
         self.tenders_repo = tenders_repo or TendersRepository(db_path)
+
         self._link_mode = link_mode
+        self._default_customer_id = default_customer_id
 
         self._selected_shop_id: Optional[int] = None
         self._selected_customer_id: Optional[int] = None
@@ -52,7 +55,6 @@ class InformationConnectionsWidget(QWidget):
 
         self._connect_signals()
 
-        # Автоматически переключаемся на нужную вкладку, если вызвано из дерева профиля
         tab_map = {
             "shop": self.ui.t_real,
             "customer": self.ui.t_legal,
@@ -77,6 +79,17 @@ class InformationConnectionsWidget(QWidget):
         self.ui.pb_create_tender.clicked.connect(self._on_create_tender)
         self.ui.pb_create_with_choosen_tender.clicked.connect(self._on_clone_tender)
 
+    def _delete_entity_record(self, entity_folder: str, repo_delete_fn, record_id: int) -> bool:
+        """Удаляет запись из БД и папку с её прикреплёнными файлами."""
+        try:
+            repo_delete_fn(record_id)
+            files_dir = ROOT_DIR / "data" / "attachments" / entity_folder / str(record_id)
+            if files_dir.exists():
+                shutil.rmtree(files_dir, ignore_errors=True)
+            return True
+        except Exception as exc:
+            QMessageBox.warning(self, "Ошибка удаления", f"Не удалось удалить запись:\n{exc}")
+            return False
 
     # ================= ЦЕХА И ПЛОЩАДКИ =================
 
@@ -98,6 +111,7 @@ class InformationConnectionsWidget(QWidget):
                 ("climate_zone", "Климат"),
             ],
             rows=shops,
+            on_delete=lambda rid: self._delete_entity_record("shops", self.shops_repo.delete_shop, rid),
         )
 
         if chosen_id is not None:
@@ -108,7 +122,6 @@ class InformationConnectionsWidget(QWidget):
                 self.close()
             else:
                 self._open_shop_card(chosen_id)
-
 
     def _on_create_shop(self):
         self._open_shop_card(None)
@@ -154,6 +167,7 @@ class InformationConnectionsWidget(QWidget):
                 ("name", "Наименование"),
             ],
             rows=customers,
+            on_delete=lambda rid: self._delete_entity_record("customers", self.customers_repo.delete_customer, rid),
         )
 
         if chosen_id is not None:
@@ -191,6 +205,7 @@ class InformationConnectionsWidget(QWidget):
         self.customer_selected.emit(customer_id)
         if self._link_mode:
             self.close()
+
     # ================= ТЕНДЕРЫ И ЗАЯВКИ =================
 
     def _on_choose_tender(self):
@@ -209,6 +224,7 @@ class InformationConnectionsWidget(QWidget):
                 ("customer_display", "Заказчик"),
             ],
             rows=tenders,
+            on_delete=lambda rid: self._delete_entity_record("tenders", self.tenders_repo.delete_tender, rid),
         )
 
         if chosen_id is not None:
@@ -233,7 +249,11 @@ class InformationConnectionsWidget(QWidget):
     def _open_tender_card(self, tender_id: Optional[int]):
         if self._link_mode:
             self.hide()
-        card = TenderCardWidget(tender_id=tender_id, repo=self.tenders_repo)
+        card = TenderCardWidget(
+            tender_id=tender_id,
+            customer_id=self._default_customer_id if tender_id is None else None,
+            repo=self.tenders_repo,
+        )
         if self._link_mode:
             card.setWindowModality(Qt.WindowModality.ApplicationModal)
         card.tender_saved.connect(self._on_tender_saved)
@@ -246,7 +266,6 @@ class InformationConnectionsWidget(QWidget):
         self.tender_selected.emit(tender_id)
         if self._link_mode:
             self.close()
-
 
 
 if __name__ == "__main__":

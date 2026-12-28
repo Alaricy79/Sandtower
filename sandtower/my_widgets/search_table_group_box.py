@@ -1,18 +1,20 @@
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence
 from PySide6.QtCore import QSortFilterProxyModel, Qt, Signal
 from PySide6.QtGui import QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
+    QDialog,
     QGroupBox,
+    QHBoxLayout,
     QHeaderView,
     QLineEdit,
+    QMenu,
+    QMessageBox,
+    QPushButton,
     QTableView,
     QVBoxLayout,
     QWidget,
-    QDialog,
-    QHBoxLayout,
-    QPushButton
 )
 
 
@@ -64,6 +66,11 @@ class SearchTableGroupBox(QGroupBox):
 
         self._init_ui()
         self._connect_signals()
+        self._on_delete_cb: Optional[Callable[[int], bool]] = None
+
+    def set_delete_callback(self, callback: Optional[Callable[[int], bool]]):
+            """Задаёт функцию удаления записи по ID (должна вернуть True при успешном удалении)."""
+            self._on_delete_cb = callback
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
@@ -83,6 +90,8 @@ class SearchTableGroupBox(QGroupBox):
         self.tv_data_table.verticalHeader().setVisible(False)
         self.tv_data_table.horizontalHeader().setStretchLastSection(True)
         self.tv_data_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        self.tv_data_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tv_data_table.customContextMenuRequested.connect(self._on_context_menu)
 
         self._source_model = QStandardItemModel(self)
         self._proxy_model = MultiColumnFilterProxy(self)
@@ -193,6 +202,7 @@ class SearchTableGroupBox(QGroupBox):
         columns: Sequence[tuple[str, str]],
         rows: Sequence[Dict[str, Any]],
         id_key: str = "id",
+        on_delete: Optional[Callable[[int], bool]] = None,
     ) -> Optional[int]:
         """Открывает модальное окно выбора и возвращает ID выбранной строки по двойному клику или кнопке."""
 
@@ -203,6 +213,7 @@ class SearchTableGroupBox(QGroupBox):
         vbox = QVBoxLayout(dlg)
         selector = cls(dlg)
         selector.setTitle(title)
+        selector.set_delete_callback(on_delete)
         selector.set_data(columns=columns, rows=rows, id_key=id_key)
 
         btn_box = QHBoxLayout()
@@ -231,6 +242,48 @@ class SearchTableGroupBox(QGroupBox):
 
         dlg.exec()
         return chosen_id
+
+    def _on_context_menu(self, pos):
+        proxy_index = self.tv_data_table.indexAt(pos)
+        if not proxy_index.isValid():
+            return
+
+        # Выделяем строку, по которой кликнули правой кнопкой
+        self.tv_data_table.selectRow(proxy_index.row())
+        source_idx = self._proxy_model.mapToSource(proxy_index)
+        item = self._source_model.item(source_idx.row(), 0)
+        if item is None:
+            return
+
+        record_id = item.data(Qt.ItemDataRole.UserRole)
+        if record_id is None:
+            return
+
+        menu = QMenu(self)
+        act_edit = menu.addAction("Редактировать / Открыть")
+        act_delete = None
+        if self._on_delete_cb is not None:
+            menu.addSeparator()
+            act_delete = menu.addAction("Удалить")
+
+        chosen_action = menu.exec(self.tv_data_table.viewport().mapToGlobal(pos))
+        if chosen_action is None:
+            return
+
+        if chosen_action == act_edit:
+            self.row_chosen.emit(record_id)
+        elif act_delete is not None and chosen_action == act_delete:
+            reply = QMessageBox.question(
+                self,
+                "Подтверждение удаления",
+                f"Удалить выбранную запись (ID: {record_id:06d}) и все прикреплённые к ней файлы?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            )
+            if reply == QMessageBox.StandardButton.Yes:
+                if self._on_delete_cb(record_id):
+                    self._source_model.removeRow(source_idx.row())
+                    self.selection_changed.emit(self.get_selected_id())
+    
 
 
 
