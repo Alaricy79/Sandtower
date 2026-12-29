@@ -216,7 +216,7 @@ class DatabaseManager:
                        ON workshop_customers(customer_id)"""
                 )
                 connection.execute("CREATE INDEX IF NOT EXISTS idx_tenders_customer_id ON tenders(customer_id)")
-                connection.execute("CREATE INDEX IF NOT EXISTS idx_tenders_workshop_id ON tenders(workshop_id)")
+            #    connection.execute("CREATE INDEX IF NOT EXISTS idx_tenders_workshop_id ON tenders(workshop_id)")
                 connection.execute("CREATE INDEX IF NOT EXISTS idx_tender_workshops_workshop_id ON tender_workshops(workshop_id)")
                 connection.execute(
                     """INSERT OR IGNORE INTO workshop_customers (workshop_id, customer_id)
